@@ -19,7 +19,7 @@
 #include "tier2/meshutils.h"
 #include "mathlib/mathlib.h"
 
-#if defined( OSX )
+#if defined( OSX ) || (!defined(SDK_MP) && defined( DX_TO_GL_ABSTRACTION ))
 	// Needed to support older versions of MacOS.
 	// No longer needed on Linux as we have BGRA there.
 	#define OPENGL_SWAP_COLORS
@@ -216,6 +216,7 @@ inline void IncrementFloatPointer( float* &pBufferPointer, int vertexSize )
 	pBufferPointer = reinterpret_cast<float*>( reinterpret_cast<unsigned char*>( pBufferPointer ) + vertexSize );
 }
 
+#ifdef SDK_MP
 inline int PackRGBToPlatformColor( int r, int g, int b, int a )
 {
 	#if defined( OPENGL_SWAP_COLORS )
@@ -227,6 +228,7 @@ inline int PackRGBToPlatformColor( int r, int g, int b, int a )
 	#endif
 	return col;
 }
+#endif
 
 //-----------------------------------------------------------------------------
 // Used in lists of indexed primitives.
@@ -611,7 +613,9 @@ private:
 	// The current vertex and index
 	mutable int m_nCurrentVertex;
 
+#ifdef SDK_MP
 	unsigned int m_nPackedNormal;
+#endif
 
 	// Optimization: Pointer to the current pos, norm, texcoord, and color
 	mutable float			*m_pCurrPosition;
@@ -1769,8 +1773,12 @@ template <VertexCompressionType_t T> inline void CVertexBuilder::CompressedNorma
 		Assert( m_bWrittenUserData == false );
 		m_bWrittenNormal = true;
 #endif
+#ifdef SDK_MP
 		PackNormal_UBYTE4( nx, ny, nz, &m_nPackedNormal );
 		*(unsigned int *)m_pCurrNormal = m_nPackedNormal;
+#else
+		PackNormal_UBYTE4( nx, ny, nz, (unsigned int *)m_pCurrNormal );
+#endif
 #endif
 	}
 	else
@@ -2358,7 +2366,11 @@ template <VertexCompressionType_t T> inline void CVertexBuilder::CompressedUserD
 		float *pUserData = OffsetFloatPointer( m_pUserData, m_nCurrentVertex, m_VertexSize_UserData );
 		PackNormal_SHORT2( pData, (unsigned int *)pUserData, binormalSign );
 #else //( COMPRESSED_NORMALS_TYPE == COMPRESSED_NORMALS_COMBINEDTANGENTS_UBYTE4 ) 
+#ifdef SDK_MP
 		unsigned int existingNormalData = m_nPackedNormal;
+#else
+		unsigned int existingNormalData = *(unsigned int *)m_pCurrNormal;
+#endif
 		Assert( ( existingNormalData & 0xFFFF0000 ) == 0 );
 #ifdef _DEBUG
 		Assert( m_bWrittenNormal == true );
