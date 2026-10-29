@@ -963,6 +963,7 @@ void CMDLPanel::ClearMergeMDLs( void )
 
 void CMDLPanel::ValidateMDLs()
 {
+#ifdef SDK_MP
 	uint32 uMdlCacheSerial = vgui::ivgui()->GetMdlCacheSerial();
 
 	if ( m_RootMDL.m_pStudioHdr && m_RootMDL.m_unMdlCacheSerial != uMdlCacheSerial )
@@ -980,4 +981,5 @@ void CMDLPanel::ValidateMDLs()
 			m_aMergeMDLs[iMerge].m_unMdlCacheSerial = uMdlCacheSerial;
 		}
 	}
+#endif
 }
