@@ -191,7 +191,7 @@ $Project "VBSP"
 		$Lib meshoptimizer
 		$Lib tier2
 		$Lib vtf
-		$Lib "$LIBCOMMON/lzma"
+		$Lib "$LIBCOMMON/lzma" [$SDK_MP]
 		$Lib vscript [$MAPBASE_VSCRIPT]
 	}
 
