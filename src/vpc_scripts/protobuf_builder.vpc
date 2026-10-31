@@ -4,7 +4,8 @@ $MacroRequired GENERATED_PROTO_DIR
 // If set, included on the commandline
 $MacroRequiredAllowEmpty ADDITIONAL_PROTOC_ARGS
 
-$Macro PROTOC_EXE	"$SRCDIR\devtools\bin$PLATSUBDIR\protoc.exe"	[$WINDOWS]
+$Macro PROTOC_EXE	"$SRCDIR\devtools\bin$PLATSUBDIR\protoc.exe"	[$WINDOWS && !$WIN32]
+$Macro PROTOC_EXE	"$SRCDIR\devtools\bin\protoc.exe"				[$WINDOWS && $WIN32]
 $Macro PROTOC_EXE	"$SRCDIR/devtools/bin/protoc"				[$LINUX32]
 $Macro PROTOC_EXE	"$SRCDIR/devtools/bin$PLATSUBDIR/protoc"	[$LINUXALL && !$LINUX32]
 
