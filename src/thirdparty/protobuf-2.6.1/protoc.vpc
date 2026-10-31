@@ -38,7 +38,8 @@ $Project "protoc"
 {
 	$Folder	"Source Files"
 	{
-		-$File	"$SRCDIR\public\tier0\memoverride.cpp"
+		-$File	"$SRCDIR\public_sp\tier0\memoverride.cpp" [$WIN32||$LINUX32]
+		-$File	"$SRCDIR\public\tier0\memoverride.cpp" [$WIN64||$LINUX64]
 		$File	"src\google\protobuf\compiler\code_generator.cc"
 		$File	"src\google\protobuf\compiler\command_line_interface.cc"
 		$File	"src\google\protobuf\compiler\cpp\cpp_enum.cc"
