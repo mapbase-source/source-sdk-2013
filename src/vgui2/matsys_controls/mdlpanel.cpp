@@ -158,7 +158,9 @@ void CMDLPanel::SetMDL( MDLHandle_t handle, void *pProxyData )
 		delete m_RootMDL.m_pStudioHdr;
 	}
 	m_RootMDL.m_pStudioHdr = new CStudioHdr( m_RootMDL.m_MDL.GetStudioHdr(), g_pMDLCache );
+#ifdef SDK_MP
 	m_RootMDL.m_unMdlCacheSerial = vgui::ivgui()->GetMdlCacheSerial();
+#endif
 	m_RootMDL.m_MDL.m_pProxyData = pProxyData;
 
 	Vector vecMins, vecMaxs;
@@ -858,7 +860,9 @@ void CMDLPanel::SetMergeMDL( MDLHandle_t handle, void *pProxyData, int nSkin /*=
 	m_aMergeMDLs[iIndex].m_bDisabled = false;
 
 	m_aMergeMDLs[iIndex].m_pStudioHdr = new CStudioHdr( m_aMergeMDLs[iIndex].m_MDL.GetStudioHdr(), g_pMDLCache );
+#ifdef SDK_MP
 	m_aMergeMDLs[iIndex].m_unMdlCacheSerial = vgui::ivgui()->GetMdlCacheSerial();
+#endif
 
 	// Need to invalidate the layout so the panel will adjust is LookAt for the new model.
 	InvalidateLayout();
