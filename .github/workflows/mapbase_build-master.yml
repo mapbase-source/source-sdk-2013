@@ -21,10 +21,17 @@ jobs:
   everything:
     strategy:
       matrix:
+        arch: [32, 64]
         configuration: [Release, Debug]
+        include:
+          - game: 'tf /hl2mp /hl2 /episodic'
+            arch: 64
+          - game: 'hl2 /episodic'
+            arch: 32
     uses: ./.github/workflows/mapbase_build-base.yml
     with:
       configuration: ${{ matrix.configuration }}
-      game: 'tf /hl2mp /hl2 /episodic'
+      game: ${{ matrix.game }}
       project-group: 'everything'
+      arch: ${{ matrix.arch }}
       build-linux: true # Disable this if you don't want to compile for Linux
