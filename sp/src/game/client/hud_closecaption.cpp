@@ -3160,3 +3160,98 @@ void CHudCloseCaption::FindSound( char const *pchANSI )
 		delete[] block;
 	}
 }
+
+#ifdef MAPBASE
+bool CHudCloseCaption::FindCaption( char const *pszSound, char *szCaption, size_t nCaptionSize )
+{
+	CaptionLookup_t search;
+	search.SetHash( pszSound );
+
+	// Now do the searching
+	ucs2 stream[ 1024 ];
+
+	for ( int i = 0 ; i < m_AsyncCaptions.Count(); ++i )
+	{
+		AsyncCaption_t &data = m_AsyncCaptions[ i ];
+
+		byte *block = new byte[ data.m_Header.blocksize ];
+
+		int nLoadedBlock = -1;
+
+		Q_memset( block, 0, data.m_Header.blocksize );
+		CaptionDictionary_t &dict = data.m_CaptionDirectory;
+		for ( int j = 0; j < dict.Count(); ++j )
+		{
+			CaptionLookup_t &lu = dict[ j ];
+			if ( search.hash != lu.hash )
+				continue;
+
+			int blockNum = lu.blockNum;
+
+			const char *dbname = data.m_DataBaseFile.String();
+
+			// Try and reload it
+			char fn[ 256 ];
+			Q_strncpy( fn, dbname, sizeof( fn ) );
+			Q_FixSlashes( fn );
+
+			asynccaptionparams_t params;
+			params.dbfile		= fn;
+			params.blocktoload	= blockNum;
+			params.blocksize	= data.m_Header.blocksize;
+			params.blockoffset	= data.m_Header.dataoffset + blockNum *data.m_Header.blocksize;
+			params.fileindex    = i;
+
+			if ( blockNum != nLoadedBlock )
+			{
+				nLoadedBlock = blockNum;
+
+				FileHandle_t fh = filesystem->Open( fn, "rb" );
+				filesystem->Seek( fh, params.blockoffset, FILESYSTEM_SEEK_CURRENT );
+				filesystem->Read( block, data.m_Header.blocksize, fh );
+				filesystem->Close( fh );
+			}
+
+			// Now we have the data
+			const ucs2 *pIn = ( const ucs2 *)&block[ lu.offset ];
+			Q_memcpy( (void *)stream, pIn, MIN( lu.length, sizeof( stream ) ) );
+
+			// Now put it in the text
+			char szInCaption[512];
+			V_UCS2ToUTF8( stream, szInCaption, sizeof( szInCaption ) );
+			szCaption[ sizeof( szInCaption ) - 1 ] = 0;
+
+			Assert( sizeof( szInCaption ) <= nCaptionSize );
+
+			// Delete all commands
+			int outIdx = 0;
+			bool bInCommand = false;
+			for (int inIdx = 0; inIdx < sizeof( szInCaption ); inIdx++)
+			{
+				if ( bInCommand )
+				{
+					if ( szInCaption[inIdx] == '>' )
+						bInCommand = false;
+					continue;
+				}
+
+				if ( szInCaption[inIdx] == '<' )
+				{
+					bInCommand = true;
+					continue;
+				}
+
+				szCaption[outIdx] = szInCaption[inIdx];
+				outIdx++;
+			}
+
+			delete[] block;
+			return true;
+		}
+
+		delete[] block;
+	}
+
+	return false;
+}
+#endif

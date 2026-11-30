@@ -139,6 +139,8 @@ public:
 	void			FindSound( char const *pchANSI );
 
 #ifdef MAPBASE
+	bool			FindCaption( char const *pszSound, char *szCaption, size_t nCaptionSize );
+
 	inline bool		IsUsingCommentaryDimensions() const { return m_bUsingCommentaryDimensions; }
 	inline void		SetUsingCommentaryDimensions( bool bToggle ) { m_bUsingCommentaryDimensions = bToggle; }
 #endif
