@@ -519,7 +519,8 @@ void C_PropAirboat::UpdateHeadlight()
 			m_pHeadlight->TurnOn();
 #ifdef MAPBASE
 			m_pHeadlight->SetColor( m_clrHeadlightColor );
-			m_pHeadlight->SetScale( m_flHeadlightScale );
+			m_pHeadlight->SetFovX( m_iHeadlightFovX );
+			m_pHeadlight->SetFovY( m_iHeadlightFovY );
 #endif
 		}
 

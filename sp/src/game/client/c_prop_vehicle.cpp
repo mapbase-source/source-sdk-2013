@@ -48,7 +48,8 @@ IMPLEMENT_CLIENTCLASS_DT(C_PropVehicleDriveable, DT_PropVehicleDriveable, CPropV
 	RecvPropVector( RECVINFO( m_vecGunCrosshair ) ),
 
 #ifdef MAPBASE
-	RecvPropFloat( RECVINFO ( m_flHeadlightScale ) ),
+	RecvPropFloat( RECVINFO ( m_iHeadlightFovX ) ),
+	RecvPropFloat( RECVINFO ( m_iHeadlightFovY ) ),
 	RecvPropInt( RECVINFO ( m_clrHeadlightColor ) ),
 #endif
 

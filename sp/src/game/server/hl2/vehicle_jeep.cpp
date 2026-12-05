@@ -1352,7 +1352,7 @@ void CPropJeep::DriveVehicle( float flFrameTime, CUserCmd *ucmd, int iButtonsDow
 	int iButtons = ucmd->buttons;
 
 #ifdef MAPBASE
-	if ( ucmd->impulse == 100 )
+	if ( ucmd->impulse == 100 && m_bHeadlightEnabled )
 	{
 		if (HeadlightIsOn())
 		{

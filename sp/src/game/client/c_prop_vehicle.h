@@ -119,7 +119,8 @@ protected:
 	float						m_flFOV;
 
 #ifdef MAPBASE
-	float						m_flHeadlightScale;
+	float						m_iHeadlightFovX;
+	float						m_iHeadlightFovY;
 	color32						m_clrHeadlightColor;
 #endif
 

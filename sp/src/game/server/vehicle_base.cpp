@@ -353,7 +353,8 @@ IMPLEMENT_SERVERCLASS_ST(CPropVehicleDriveable, DT_PropVehicleDriveable)
 	SendPropBool(SENDINFO(m_bHasGun)),
 	SendPropVector(SENDINFO(m_vecGunCrosshair), -1, SPROP_COORD),
 #ifdef MAPBASE
-	SendPropFloat(SENDINFO( m_flHeadlightScale ), -1, SPROP_NOSCALE),
+	SendPropFloat(SENDINFO( m_iHeadlightFovX ), -1, SPROP_NOSCALE),
+	SendPropFloat(SENDINFO( m_iHeadlightFovY ), -1, SPROP_NOSCALE),
 	SendPropInt(SENDINFO( m_clrHeadlightColor ), -1, SPROP_UNSIGNED),
 #endif
 
@@ -369,7 +370,9 @@ BEGIN_DATADESC( CPropVehicleDriveable )
 	DEFINE_INPUTFUNC( FIELD_VOID, "EnterVehicle", InputEnterVehicle ),
 	DEFINE_INPUTFUNC( FIELD_VOID, "EnterVehicleImmediate", InputEnterVehicleImmediate ),
 	DEFINE_INPUTFUNC( FIELD_VOID, "ExitVehicle", InputExitVehicle ),
-	DEFINE_INPUTFUNC( FIELD_VOID, "ExitVehicleImmediate", InputExitVehicleImmediate ),
+
+	DEFINE_INPUTFUNC( FIELD_VOID, "EnableHeadlight", InputEnableHeadlight ),
+	DEFINE_INPUTFUNC( FIELD_VOID, "DisableHeadlight", InputDisableHeadlight ),
 #endif
 	DEFINE_INPUT( m_bHasGun, FIELD_BOOLEAN, "EnableGun" ),
 
@@ -397,8 +400,10 @@ BEGIN_DATADESC( CPropVehicleDriveable )
 	DEFINE_FIELD( m_vecEyeExitEndpoint, FIELD_POSITION_VECTOR ),
 	DEFINE_FIELD( m_vecGunCrosshair, FIELD_VECTOR ),
 #ifdef MAPBASE
-	DEFINE_KEYFIELD( m_flHeadlightScale, FIELD_FLOAT, "HeadlightScale" ),
+	DEFINE_KEYFIELD( m_iHeadlightFovX, FIELD_FLOAT, "HeadlightFovX" ),
+	DEFINE_KEYFIELD( m_iHeadlightFovY, FIELD_FLOAT, "HeadlightFovY" ),
 	DEFINE_KEYFIELD( m_clrHeadlightColor, FIELD_COLOR32, "HeadlightColor" ),
+	DEFINE_KEYFIELD( m_bHeadlightEnabled, FIELD_BOOLEAN, "HeadlightEnabled" ),
 #endif
 	DEFINE_FIELD( m_bEngineLocked, FIELD_BOOLEAN ),
 	DEFINE_KEYFIELD( m_bLocked, FIELD_BOOLEAN, "VehicleLocked" ),
@@ -442,8 +447,10 @@ CPropVehicleDriveable::CPropVehicleDriveable( void ) :
 	m_vecGunCrosshair.Init();
 
 #ifdef MAPBASE
-	KeyValue("HeadlightColor", "255 255 255 255");
-	KeyValue("HeadlightScale", "1");
+	m_iHeadlightFovX = 45.f;
+	m_iHeadlightFovY = 30.f;
+	m_clrHeadlightColor = color32{ 255, 255, 255, 255 };
+	m_bHeadlightEnabled = false;
 #endif
 }
 
@@ -1003,6 +1010,17 @@ void CPropVehicleDriveable::InputExitVehicleImmediate( inputdata_t &inputdata )
 		static_cast<CBasePlayer*>(GetDriver())->LeaveVehicle();
 	}
 }
+
+void CPropVehicleDriveable::InputEnableHeadlight( inputdata_t& inputdata )
+{
+	m_bHeadlightEnabled = true;
+}
+
+void CPropVehicleDriveable::InputDisableHeadlight( inputdata_t& inputdata )
+{
+	m_bHeadlightEnabled = false;
+}
+
 #endif
 
 //-----------------------------------------------------------------------------

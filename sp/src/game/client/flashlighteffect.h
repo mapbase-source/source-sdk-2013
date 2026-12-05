@@ -57,10 +57,12 @@ public:
 	~CHeadlightEffect();
 
 #ifdef MAPBASE
-	float m_flHeadlightScale;
+	float m_iHeadlightFovX;
+	float m_iHeadlightFovY;
 	color32 m_clrHeadlightColors;
 
-	void SetScale(float scale);
+	void SetFovX(float x);
+	void SetFovY(float y);
 	void SetColor(color32 color);
 #endif
 
