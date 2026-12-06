@@ -207,11 +207,11 @@ bool CWeaponCustomScripted::KeyValue( const char *szKeyName, const char *szValue
 {
 	if ( FStrEq( szKeyName, "vscripts_client" ) )
 	{
-		Q_strcpy( m_iszClientScripts.GetForModify(), szValue );
+		Q_strncpy( m_iszClientScripts.GetForModify(), szValue, sizeof( m_iszClientScripts ) );
 	}
 	else if ( FStrEq( szKeyName, "weapondatascript_name" ) )
 	{
-		Q_strcpy( m_iszWeaponScriptName.GetForModify(), szValue );
+		Q_strncpy( m_iszWeaponScriptName.GetForModify(), szValue, sizeof( m_iszWeaponScriptName ) );
 	}
 	else
 	{

@@ -44,7 +44,7 @@ public:
 	{
 		if ( FStrEq( szKeyName, "vscripts" ) )
 		{
-			Q_strcpy( m_iszClientScripts.GetForModify(), szValue );
+			Q_strncpy( m_iszClientScripts.GetForModify(), szValue, sizeof( m_iszClientScripts ) );
 		}
 
 		return BaseClass::KeyValue( szKeyName, szValue );
