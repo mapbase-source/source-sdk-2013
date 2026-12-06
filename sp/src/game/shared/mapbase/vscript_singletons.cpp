@@ -1535,13 +1535,15 @@ public:
 				return NULL;
 
 			char * const pVar = ((char*)pEnt + pInfo->GetOffset( index ));
+			const int nMaxLen = pInfo->stringsize - index;
 
 			// Is this null terminated?
 			int i = 0;
 			char *c = pVar;
-			while ( *(c++) && i++ < pInfo->stringsize );
+			while ( i < nMaxLen && *(c++) )
+				i++;
 
-			if ( i >= pInfo->stringsize )
+			if ( i >= nMaxLen )
 			{
 				// Not a null terminated string, don't talk to me ever again
 				pInfo->stringsize = 0;
@@ -1584,7 +1586,7 @@ public:
 		{
 			if ( pInfo->stringsize )
 			{
-				V_strncpy( (char*)pEnt + pInfo->GetOffset( index ), value, pInfo->stringsize );
+				V_strncpy( (char*)pEnt + pInfo->GetOffset( index ), value, pInfo->stringsize - index );
 				NetworkStateChanged( pEnt, pInfo->GetOffset( index ) );
 				break;
 			}
