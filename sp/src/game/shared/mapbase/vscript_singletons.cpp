@@ -9,6 +9,7 @@
 //=============================================================================//
 
 #include "cbase.h"
+#include <typeinfo>
 #include <vgui_controls/Controls.h> 
 #include <vgui/ILocalize.h>
 #include "ammodef.h"
@@ -130,9 +131,9 @@ private:
 	void NetworkStateChanged( CBaseEntity*, int ) {}
 #endif
 
-	int GetClassID( CBaseEntity *p )
+	const std::type_info *GetClassID( CBaseEntity *p )
 	{
-		return GetNetworkClass( p )->m_ClassID;
+		return &typeid( *p );
 	}
 
 	int GetIntPropSize( NetProp *pProp )
@@ -256,7 +257,7 @@ private:
 
 	// NOTE: This is lazy and inefficient.
 	// Simply map highest level class id to unique caches.
-	CUtlVector< int > m_EntMap;
+	CUtlVector< const std::type_info* > m_EntMap;
 	CUtlVector< vardict_t > m_VarDicts;
 
 	varinfo_t* CacheNew( CBaseEntity *pEnt, const char *szProp )
