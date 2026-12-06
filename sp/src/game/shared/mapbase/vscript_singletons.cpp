@@ -1596,11 +1596,7 @@ public:
 			string_t src = FindPooledString( value );
 			if ( src == NULL_STRING )
 				src = AllocPooledString( value );
-#ifdef GAME_DLL
 			*(string_t*)((char*)pEnt + pInfo->GetOffset( index )) = src;
-#else
-			V_strcpy( (char*)pEnt + pInfo->GetOffset( index ), src );
-#endif
 			NetworkStateChanged( pEnt, pInfo->GetOffset( index ) );
 			break;
 		}
