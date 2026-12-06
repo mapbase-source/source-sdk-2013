@@ -1718,6 +1718,10 @@ public:
 			if ( !pInfo->stringsize )
 				return NULL;
 
+			// Assume no possible array of char arrays and string arraysize is always 1
+			if ( index != 0 )
+				return NULL;
+
 			char * const pVar = pBase + pInfo->GetOffset( index );
 
 			// Is this null terminated?
@@ -1766,9 +1770,18 @@ public:
 		switch ( pInfo->datatype )
 		{
 		case types::_CSTRING:
-		case types::_INT8:
 		{
 			if ( pInfo->stringsize )
+			{
+				V_strncpy( pBase + pInfo->GetOffset( index ), value, pInfo->stringsize );
+				NetworkStateChanged( pEnt, pInfo->GetOffset( index ) );
+			}
+
+			break;
+		}
+		case types::_INT8:
+		{
+			if ( pInfo->stringsize && index == 0 )
 			{
 				V_strncpy( pBase + pInfo->GetOffset( index ), value, pInfo->stringsize );
 				NetworkStateChanged( pEnt, pInfo->GetOffset( index ) );
