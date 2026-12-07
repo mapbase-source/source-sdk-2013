@@ -46,6 +46,13 @@ IMPLEMENT_CLIENTCLASS_DT(C_PropVehicleDriveable, DT_PropVehicleDriveable, CPropV
 	RecvPropVector( RECVINFO( m_vecEyeExitEndpoint ) ),
 	RecvPropBool( RECVINFO( m_bHasGun ) ),
 	RecvPropVector( RECVINFO( m_vecGunCrosshair ) ),
+
+#ifdef MAPBASE
+	RecvPropFloat( RECVINFO ( m_iHeadlightFovX ) ),
+	RecvPropFloat( RECVINFO ( m_iHeadlightFovY ) ),
+	RecvPropInt( RECVINFO ( m_clrHeadlightColor ) ),
+#endif
+
 END_RECV_TABLE()
 
 

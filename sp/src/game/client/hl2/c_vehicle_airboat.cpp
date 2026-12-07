@@ -517,6 +517,11 @@ void C_PropAirboat::UpdateHeadlight()
 				return;
 
 			m_pHeadlight->TurnOn();
+#ifdef MAPBASE
+			m_pHeadlight->SetColor( m_clrHeadlightColor );
+			m_pHeadlight->SetFovX( m_iHeadlightFovX );
+			m_pHeadlight->SetFovY( m_iHeadlightFovY );
+#endif
 		}
 
 		// The headlight is emitted from an attachment point so that it can move

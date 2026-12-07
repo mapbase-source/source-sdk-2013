@@ -1774,7 +1774,11 @@ void CPropAirboat::UpdateGunState( CUserCmd *ucmd )
 //-----------------------------------------------------------------------------
 void CPropAirboat::DriveVehicle( float flFrameTime, CUserCmd *ucmd, int iButtonsDown, int iButtonsReleased )
 {
+#ifdef MAPBASE
+	if ( ucmd->impulse == 100 && m_bHeadlightEnabled )
+#else
 	if ( ucmd->impulse == 100 )
+#endif
 	{
 		if (HeadlightIsOn())
 		{
