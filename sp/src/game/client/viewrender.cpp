@@ -2289,6 +2289,10 @@ void CViewRender::RenderView( const CViewSetup &view, int nClearFlags, int whatT
 			engine->GrabPreColorCorrectedFrame( view.x, view.y, view.width, view.height );
 		}
 
+#ifdef MAPBASE
+		g_pColorCorrectionMgr->RenderExclusionObjects( &view );
+#endif
+
 		PerformScreenSpaceEffects( 0, 0, view.width, view.height );
 
 		if ( g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_INTEGER )
