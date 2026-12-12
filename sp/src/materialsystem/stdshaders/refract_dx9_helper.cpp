@@ -238,6 +238,9 @@ void DrawRefract_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDyna
 			SET_STATIC_PIXEL_SHADER_COMBO( SECONDARY_NORMAL, bSecondaryNormal );
 			SET_STATIC_PIXEL_SHADER_COMBO( NORMAL_DECODE_MODE, (int) nNormalDecodeMode );
 			SET_STATIC_PIXEL_SHADER_COMBO( SHADER_SRGB_READ, bShaderSRGBConvert );
+#ifdef MAPBASE
+			SET_STATIC_PIXEL_SHADER_COMBO( REFRACTTINTRESPECTAMOUNT, params[info.m_nRefractTintRespectAmount]->GetIntValue() != 0 );
+#endif
 			SET_STATIC_PIXEL_SHADER( sdk_refract_ps20b );
 		}
 		else
