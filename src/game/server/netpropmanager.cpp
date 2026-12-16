@@ -25,7 +25,6 @@ const char *ArrayElementNameForIdx( size_t i )
 	return DT_ArrayElementNameForIdx( i );
 }
 
-#ifndef MAPBASE_VSCRIPT
 //-----------------------------------------------------------------------------
 static bool IsSendPropDirectlyAddressable( const SendProp *pSendProp )
 {
@@ -45,6 +44,7 @@ static bool IsSendPropDirectlyAddressable( const SendProp *pSendProp )
 	}
 }
 
+#ifndef MAPBASE_VSCRIPT
 //-----------------------------------------------------------------------------
 CNetPropManager::~CNetPropManager()
 {

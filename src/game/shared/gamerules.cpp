@@ -1072,9 +1072,9 @@ USER_MESSAGE_REGISTER( SavedConvar );
 void CGameRules::ClientCommandKeyValues(edict_t* pEntity, KeyValues* pKeyValues)
 {
 #ifndef CLIENT_DLL
-	static int s_nEntityCommandSymbol = KeyValues::CallGetSymbolForString("EntityCommand");
-	static int s_nEntIndexSymbol = KeyValues::CallGetSymbolForString("entindex");
-	static int s_nCommandDataSymbol = KeyValues::CallGetSymbolForString("command_data");
+	static int s_nEntityCommandSymbol = KeyValues::GetSymbolForStringClassic("EntityCommand");
+	static int s_nEntIndexSymbol = KeyValues::GetSymbolForStringClassic("entindex");
+	static int s_nCommandDataSymbol = KeyValues::GetSymbolForStringClassic("command_data");
 
 	CBasePlayer* pPlayer = (CBasePlayer*)GetContainingEntity(pEntity);
 	if (!pPlayer)
