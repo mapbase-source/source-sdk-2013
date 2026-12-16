@@ -347,6 +347,9 @@ public:
 
 #ifdef GAME_DLL
 public:
+	DECLARE_SIMPLE_DATADESC();
+	virtual datamap_t *GetNetPropDataMap( void ) OVERRIDE { return &m_DataMap; }
+
 	virtual void	Precache( void );
 
 	// Override this to prevent removal of game specific entities that need to persist
@@ -1400,7 +1403,7 @@ private:
 	mutable CHandle< CTeamTrainWatcher > m_redPayloadToBlock;
 	mutable CHandle< CTeamTrainWatcher > m_bluePayloadToBlock;
 
-	bool m_hasSpawnedToy;
+	bool m_hasSpawnedToy[ TF_TEAM_COUNT ];
 	void SpawnHalloweenBoss( void );
 	CountdownTimer m_halloweenBossTimer;
 	CUtlVector< CHandle< CBaseCombatCharacter > > m_activeBosses;
@@ -1903,6 +1906,8 @@ public:
 		MakeReliable();
 	}
 };
+
+void ApplyProjectileImpulseToPhysicsProp( CBaseEntity *pTarget, const Vector &vecDir, const Vector &vecPos, float flScale = 1.0f );
 #endif
 
 #endif // TF_GAMERULES_H

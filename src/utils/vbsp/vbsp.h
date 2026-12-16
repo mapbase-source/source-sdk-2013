@@ -401,6 +401,7 @@ extern	bool		g_snapAxialPlanes;
 extern	bool		g_NodrawTriggers;
 extern	bool		g_DisableWaterLighting;
 extern	bool		g_bAllowDetailCracks;
+extern	bool		g_bNoTJuncsDetail;
 extern	bool		g_bNoVirtualMesh;
 extern	bool		g_bNoHiddenManifestMaps;
 #ifdef MAPBASE
@@ -600,6 +601,7 @@ extern	int	firstmodelface;
 void MakeFaces (node_t *headnode);
 void MakeDetailFaces (node_t *headnode);
 face_t *FixTjuncs( node_t *headnode, face_t *pLeafFaceList );
+void EndTjuncs();
 
 face_t	*AllocFace (void);
 void FreeFace (face_t *f);

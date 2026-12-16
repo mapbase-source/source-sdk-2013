@@ -135,6 +135,9 @@ void CBaseCombatCharacter::RemoveAmmo( int iCount, int iAmmoIndex )
 	if (iCount <= 0)
 		return;
 
+	if ( iAmmoIndex < 0 || iAmmoIndex >= m_iAmmo.Count() )
+		return;
+
 	// Infinite ammo?
 	if ( GetAmmoDef()->MaxCarry( iAmmoIndex ) == INFINITE_AMMO )
 		return;
@@ -165,6 +168,9 @@ void CBaseCombatCharacter::RemoveAllAmmo( )
 void CBaseCombatCharacter::SetAmmoCount( int iCount, int iAmmoIndex )
 {
 	// NOTE: No sound, no max check! Seems pretty bogus to me!
+	if ( iAmmoIndex < 0 || iAmmoIndex >= m_iAmmo.Count() )
+		return;
+
 	m_iAmmo.Set( iAmmoIndex, iCount );
 }
 
@@ -176,7 +182,7 @@ void CBaseCombatCharacter::SetAmmoCount( int iCount, int iAmmoIndex )
 //-----------------------------------------------------------------------------
 int CBaseCombatCharacter::GetAmmoCount( int iAmmoIndex ) const
 {
-	if ( iAmmoIndex == -1 )
+	if ( iAmmoIndex < 0 || iAmmoIndex >= m_iAmmo.Count() )
 		return 0;
 
 	// Infinite ammo?
