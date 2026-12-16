@@ -84,6 +84,6 @@ jobs:
     uses: ./.github/workflows/mapbase_build-base.yml
     with:
       configuration: ${{ matrix.configuration }}
-      game: ${{ matrix.game }}
+      game: 'tf /hl2mp /episodic' # /episodic covers HL2 changes for most PRs
       project-group: ${{ needs.check-changes.outputs.project-groups }}
       build-linux: true # Disable this if you don't want to compile for Linux

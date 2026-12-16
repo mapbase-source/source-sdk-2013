@@ -125,7 +125,7 @@ jobs:
       shell: bash
       run: |
         sed -i 's|/hl2mp /tf|/${{inputs.game}}|' buildgameprojects
-        sed -i 's|+game|/define:CI_RUNNER +${{inputs.project-group}}|' buildgameprojects
+        sed -i 's|+game +shaders|/define:CI_RUNNER +${{inputs.project-group}}|' buildgameprojects
         sed -i 's|/linux64|/linux${{inputs.arch}}|' buildgameprojects
 
     - name: Set configuration

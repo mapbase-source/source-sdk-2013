@@ -25,5 +25,6 @@ jobs:
     uses: ./.github/workflows/mapbase_build-base.yml
     with:
       configuration: ${{ matrix.configuration }}
+      game: 'tf /hl2mp /hl2 /episodic'
       project-group: 'everything'
       build-linux: true # Disable this if you don't want to compile for Linux
