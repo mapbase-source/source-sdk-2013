@@ -343,6 +343,43 @@ std::wstring GetDefaultGameName()
 		: sName;
 }
 
+#ifdef MAPBASE
+static bool AppendCustomParams( std::vector<std::wstring> &args )
+{
+#ifdef ALWAYS_USE_RUBIKON
+	bool bNoRubikon = false;
+#endif
+	for ( std::wstring arg : args )
+	{
+		if ( arg == L"-custom_params_added" )
+			return false;
+
+#ifdef ALWAYS_USE_RUBIKON
+		if ( arg == L"-no_rubikon" || arg == L"-rubikon" )
+			bNoRubikon = true;
+#endif
+	}
+
+	bool bCustom = false;
+
+#ifdef ALWAYS_USE_RUBIKON
+	if ( !bNoRubikon )
+	{
+		args.push_back( L"-rubikon" );
+		bCustom = true;
+	}
+#endif
+
+	if ( bCustom )
+	{
+		args.push_back( L"-custom_params_added" );
+		return true;
+	}
+
+	return false;
+}
+#endif
+
 static void RelaunchAs64Bit( std::vector<std::wstring> &args )
 {
 #ifndef _WIN64
@@ -455,6 +492,36 @@ static void HandleRelaunching()
 	if ( FileExists( (wchar_t *)sServerDLL.c_str() ) )
 	{
 		RelaunchAs64Bit( pArgs );
+	}
+#elif defined(MAPBASE)
+	// Still want to relaunch if we have custom params to use
+	int nArgs = 0;
+	LPWSTR* pBaseArgs = CommandLineToArgvW( GetCommandLineW(), &nArgs );
+
+	std::vector<std::wstring> args;
+	for ( int i = 0; i < nArgs; i++ )
+	{
+		args.push_back( pBaseArgs[i] );
+	}
+
+	if ( AppendCustomParams( args ) )
+	{
+		std::vector<wchar_t*> pArgs;
+		for ( std::wstring& arg : args )
+		{
+			if ( wcschr( arg.c_str(), L' ' ) )
+			{
+				// Nest in quotes
+				arg = L"\"" + arg + L"\"";
+			}
+
+			pArgs.push_back( (wchar_t *)arg.c_str() );
+		}
+
+		pArgs.push_back( NULL );
+
+		_wexecvp( pBaseArgs[0], &pArgs[0] );
+		exit( 1 );
 	}
 #endif
 }
@@ -669,12 +736,20 @@ int main( int argc, char *argv[] )
 	new_argv.push_back( szExecutable );
 
 	bool bHasGame = false;
+#ifdef ALWAYS_USE_RUBIKON
+	bool bNoRubikon = false;
+#endif
 	for ( int i = 1; i < argc; i++ )
 	{
 		if ( !strcmp( argv[i], "-game" ) )
 		{
 			bHasGame = true;
 		}
+
+#ifdef ALWAYS_USE_RUBIKON
+		if ( !strcmp( argv[i], "-no_rubikon" ) || !strcmp( argv[i], "-rubikon" ) )
+			bNoRubikon = true;
+#endif
 
 		new_argv.push_back(argv[i]);
 	}
@@ -691,6 +766,13 @@ int main( int argc, char *argv[] )
 
 		new_argv.push_back(szGamePath);
 	}
+
+#ifdef ALWAYS_USE_RUBIKON
+	if ( !bNoRubikon )
+	{
+		new_argv.push_back( "-rubikon" );
+	}
+#endif
 
 	new_argv.push_back(NULL);
 
