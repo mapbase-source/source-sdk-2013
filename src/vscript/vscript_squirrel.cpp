@@ -2190,9 +2190,14 @@ bool SquirrelVM::Init()
 		//
 		//sqstd_register_iolib(vm_);
 		//sqstd_register_systemlib(vm_);
-		
-		// bloblib is used in the TF2 SDK
-		sqstd_register_bloblib(vm_);
+
+		// bloblib is used in the TF2 SDK, but save/restore doesn't like it, so allow the game code to disable it in singleplayer.
+		// (TODO: Consider identifying it in save/restore code instead; many issues seem to come from having unhandled typetags)
+		extern bool g_bUseBlobLib;
+		if ( g_bUseBlobLib )
+		{
+			sqstd_register_bloblib(vm_);
+		}
 
 		// There is no vulnerability in getting time.
 		sqstd_register_timelib(vm_);

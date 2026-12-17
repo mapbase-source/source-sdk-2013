@@ -18,6 +18,8 @@ IScriptVM* makeSquirrelVM();
 
 int vscript_token = 0;
 
+bool g_bUseBlobLib = true;
+
 class CScriptManager : public CTier1AppSystem<IScriptManager>
 {
 public:
@@ -80,6 +82,11 @@ public:
 		}
 
 		return nullptr;
+	}
+
+	virtual void SetUseBlobLib( bool bUseBlobLib ) override
+	{
+		g_bUseBlobLib = bUseBlobLib;
 	}
 };
 
