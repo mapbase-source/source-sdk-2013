@@ -100,6 +100,7 @@ $Group "maptools"
 	"mathlib"
 	"raytrace"
 	"tier1"
+	"meshoptimizer"
 	"vscript"
 }
 
