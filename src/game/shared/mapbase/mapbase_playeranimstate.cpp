@@ -250,7 +250,7 @@ Activity CMapbasePlayerAnimState::TranslateActivity( Activity actDesired )
 #if defined(CLIENT_DLL) && !defined(MAPBASE_MP)
 	return actDesired;
 #else
-    return actDesired; // m_pPlayer->Weapon_TranslateActivity( actDesired ); (TODO)
+    return m_pPlayer->Weapon_TranslateActivity( actDesired );
 #endif
 }
 
