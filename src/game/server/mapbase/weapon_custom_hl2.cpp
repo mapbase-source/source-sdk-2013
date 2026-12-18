@@ -421,8 +421,7 @@ public:
 
 	Activity				GetPrimaryAttackActivity(void);
 
-	virtual acttable_t*		ActivityList(void);
-	virtual int				ActivityListCount(void);
+	virtual acttable_t*		ActivityList( int &iActivityCount );
 
 	virtual acttable_t*		GetBackupActivityList();
 	virtual int				GetBackupActivityListCount();
@@ -528,60 +527,38 @@ CHLCustomWeaponGun::CHLCustomWeaponGun()
 	m_nShotsFired = 0;
 }
 
-acttable_t* CHLCustomWeaponGun::ActivityList(void)
+acttable_t* CHLCustomWeaponGun::ActivityList( int &iActivityCount )
 {
 	switch (m_CustomData.m_nActTableIndex)
 	{
 	default:
 	case ACTTABLE_SMG1:
+		iActivityCount = GetSMG1ActtableCount();
 		return GetSMG1Acttable();
 		break;
 	case ACTTABLE_PISTOL:
+		iActivityCount = GetPistolActtableCount();
 		return GetPistolActtable();
 		break;
 	case ACTTABLE_REVOLVER:
+		iActivityCount = Get357ActtableCount();
 		return Get357Acttable();
 		break;
 	case ACTTABLE_SHOTGUN:
+		iActivityCount = GetShotgunActtableCount();
 		return GetShotgunActtable();
 		break;
 	case ACTTABLE_AR2:
+		iActivityCount = GetAR2ActtableCount();
 		return GetAR2Acttable();
 		break;
 	case ACTTABLE_CROSSBOW:
+		iActivityCount = GetCrossbowActtableCount();
 		return GetCrossbowActtable();
 		break;
 	case ACTTABLE_ANNABELLE:
+		iActivityCount = GetAnnabelleActtableCount();
 		return GetAnnabelleActtable();
-		break;
-	}
-}
-
-int CHLCustomWeaponGun::ActivityListCount(void)
-{
-	switch (m_CustomData.m_nActTableIndex)
-	{
-	default:
-	case ACTTABLE_SMG1:
-		return GetSMG1ActtableCount();
-		break;
-	case ACTTABLE_PISTOL:
-		return GetPistolActtableCount();
-		break;
-	case ACTTABLE_REVOLVER:
-		return Get357ActtableCount();
-		break;
-	case ACTTABLE_SHOTGUN:
-		return GetShotgunActtableCount();
-		break;
-	case ACTTABLE_AR2:
-		return GetAR2ActtableCount();
-		break;
-	case ACTTABLE_CROSSBOW:
-		return GetCrossbowActtableCount();
-		break;
-	case ACTTABLE_ANNABELLE:
-		return GetAnnabelleActtableCount();
 		break;
 	}
 }

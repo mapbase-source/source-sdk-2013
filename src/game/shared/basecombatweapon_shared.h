@@ -461,6 +461,11 @@ public:
 	virtual Activity		ActivityOverride( Activity baseAct, bool *pRequired );
 	virtual	acttable_t*		ActivityList( int &iActivityCount ) { return NULL; }
 
+#ifdef MAPBASE
+	// MP SDK uses ActivityList( int &iActivityCount ). This is here to catch old syntax for mods migrating from SP
+	virtual	acttable_t*		ActivityList() final = delete;
+#endif
+
 	virtual void			Activate( void );
 
 	virtual bool ShouldUseLargeViewModelVROverride() { return false; }
