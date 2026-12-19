@@ -99,8 +99,6 @@ jobs:
           game/bin/x64
           game/mod_*/bin
           game/mod_*/x64/bin
-          !game/bin/x64/steam_api64.dll
-          !game/bin/linux64/libsteam_api.so
           game/*.exe
           game/*.exe
         if-no-files-found: error
@@ -144,15 +142,6 @@ jobs:
 
       # --------------------------------------------------------------------
 
-    # Workaround for debug symbols being included in release builds
-    - name: Strip debug symbols
-      if: inputs.configuration == 'Release'
-      shell: bash
-      run: |
-        find game -type f -name "*.so" | while read -r file; do
-          strip -S "$file"
-        done
-
     # For now, don't publish the .dbg files even though we publish .pdb files on Windows
     # (they're too big)
     - name: Publish binaries
@@ -160,6 +149,9 @@ jobs:
       with:
         name: '${{inputs.project-group}}_linux${{inputs.arch}}_${{ inputs.configuration }}'
         path: |
+          game/*
+          !game/*.*
+          !game/*/
           game/bin/linux64/*.so
           game/bin/*.so
           !game/bin/linux64/*_srv.so
@@ -168,7 +160,4 @@ jobs:
           game/mod_*/bin/*.so
           !game/mod_*/bin/linux64/*_srv.so
           !game/mod_*/bin/*_srv.so
-          !game/bin/linux64/libsteam_api.so
-          game/*
-          game/*
         if-no-files-found: error
