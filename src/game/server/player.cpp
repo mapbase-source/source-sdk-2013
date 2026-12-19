@@ -84,9 +84,6 @@
 #ifdef HL2_DLL
 #include "combine_mine.h"
 #include "weapon_physcannon.h"
-#ifdef MAPBASE
-#include "mapbase/GlobalStrings.h"
-#endif
 #endif
 
 #ifdef MAPBASE
@@ -1764,7 +1761,7 @@ void CBasePlayer::RemoveAllItems( bool removeSuit )
 	RemoveAllWeapons();
  	RemoveAllAmmo();
 
-#ifdef MAPBASE
+#ifdef GAME_USES_HANDS
 	// Hide hand viewmodel
 	CBaseViewModel *vm = GetViewModel( 1 );
 	if ( vm )
@@ -5498,7 +5495,7 @@ void CBasePlayer::Spawn( void )
 	enginesound->SetPlayerDSP( user, 0, false );
 
 	CreateViewModel();
-#if defined(MAPBASE) && defined(HL2_DLL)
+#ifdef GAME_USES_HANDS
 	CreateHandModel();
 #endif
 
@@ -5642,7 +5639,7 @@ void CBasePlayer::Precache( void )
 	m_iTrain = TRAIN_NEW;
 #endif
 
-#if defined(MAPBASE) && defined(HL2_DLL)
+#ifdef GAME_USES_HANDS
 	PrecacheModel( g_szDefaultHandsModel );
 #endif
 

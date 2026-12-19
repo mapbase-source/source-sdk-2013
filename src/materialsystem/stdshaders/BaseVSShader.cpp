@@ -1962,6 +1962,14 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 		ITexture *pFlashlightDepthTexture;
 		FlashlightState_t flashlightState = pShaderAPI->GetFlashlightStateEx( worldToTexture, &pFlashlightDepthTexture );
 
+		if ( pFlashlightDepthTexture == NULL )
+		{
+			pFlashlightDepthTexture = GetFallbackDepthTexture( pShaderAPI, flashlightState );
+		}
+
+		float flFlashlightPos[4] = { XYZ( flashlightState.m_vecLightOrigin ) };
+		pShaderAPI->SetPixelShaderConstant( PSREG_FRESNEL_SPEC_PARAMS, flFlashlightPos );
+
 		SetFlashLightColorFromState( flashlightState, pShaderAPI );
 
 		BindTexture( SHADER_SAMPLER0, flashlightState.m_pSpotlightTexture, flashlightState.m_nSpotlightTextureFrame );
@@ -2103,6 +2111,55 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 }
 
 #endif
+
+ITexture *CBaseVSShader::GetFallbackDepthTexture( IShaderDynamicAPI *pShaderAPI, FlashlightState_t &flashlightState )
+{
+	int iFlashlightShadowIndex = ( flashlightState.m_nShadowQuality >> 16 ) - 1;
+
+	if ( iFlashlightShadowIndex >= 0 )
+	{
+		const int iMaxIntParam = (INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_LAST - INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST);
+
+#ifdef PLATFORM_64BITS
+		// Pointer size is doubled
+		iFlashlightShadowIndex *= 2;
+#endif
+
+#ifdef PLATFORM_64BITS
+		if ( iFlashlightShadowIndex <= iMaxIntParam )
+		{
+			// Horrid, but necessary.
+			int iPtr[ sizeof( intp ) / sizeof( int ) ];
+			iPtr[0] = pShaderAPI->GetIntRenderingParameter( INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex );
+			iPtr[1] = pShaderAPI->GetIntRenderingParameter( INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex + 1 );
+
+			intp ptr;
+			memcpy( &ptr, &iPtr, sizeof( intp ) );
+			return (ITexture *)ptr;
+		}
+		else if ( iFlashlightShadowIndex <= ( iMaxIntParam + (FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_LAST - FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST) ) )
+		{
+			iFlashlightShadowIndex -= iMaxIntParam;
+
+			// Horrid, but necessary.
+			float flPtr[sizeof( intp ) / sizeof( float )];
+			flPtr[0] = pShaderAPI->GetFloatRenderingParameter( FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex );
+			flPtr[1] = pShaderAPI->GetFloatRenderingParameter( FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex + 1 );
+
+			intp ptr;
+			memcpy( &ptr, &flPtr, sizeof( intp ) );
+			return (ITexture *)ptr;
+		}
+#else
+		if ( iFlashlightShadowIndex <= iMaxIntParam )
+		{
+			return (ITexture*)pShaderAPI->GetIntRenderingParameter( INT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex );
+		}
+#endif
+	}
+
+	return NULL;
+}
 
 void CBaseVSShader::InitParamsUnlitGeneric_DX8(
 		int baseTextureVar,
