@@ -2,6 +2,8 @@ $MacroRequired				"SRCDIR"
 
 $Conditional ENABLE_ASAN 0
 
+$Conditional DISABLE_PATHWRAP 1 [$SDK_SP]
+
 $Macro NINJA_ARCH_FLAGS "-m64 -march=nocona -march=core2" [$LINUX64]
 $Macro NINJA_ARCH_FLAGS "-m32 -march=pentium4 -march=core2 -msse2 -mfpmath=sse" [$LINUX32]
 
@@ -26,7 +28,12 @@ $Macro NINJA_C_DEV_FLAGS			" "									[!$DEVELOPMENT_ONLY || !$LINUX64]
 $Macro NINJA_C_FLAGS_COMMON			"$NINJA_WARN_FLAGS_C $NINJA_C_DEV_FLAGS " \
                                     "-fpch-preprocess -fvar-tracking-assignments " \
                                     "-DVPROF_LEVEL=1 -DGNUC -DNO_HOOK_MALLOC -D_FILE_OFFSET_BITS=64 -fPIC -pipe -pthread " \
-                                    "-fdiagnostics-color -fdiagnostics-show-option "
+                                    "-fdiagnostics-color -fdiagnostics-show-option " [$SDK_MP]
+									
+$Macro NINJA_C_FLAGS_COMMON			"$NINJA_WARN_FLAGS_C $NINJA_C_DEV_FLAGS " \
+                                    "-fpch-preprocess -fvar-tracking-assignments " \
+                                    "-DVPROF_LEVEL=1 -DGNUC -DNO_HOOK_MALLOC -DNO_MALLOC_OVERRIDE -fPIC -pipe -pthread " \
+                                    "-fdiagnostics-color -fdiagnostics-show-option " [$SDK_SP]
 
 // TODO:
 // Consider -fno-plt?

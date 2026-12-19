@@ -15,7 +15,11 @@
 
 inline bool VPhysicsUseRubikon()
 {
+#ifdef SDK_MP
 	return CommandLine()->HasParm( VPHYSICS_RUBIKON_PARAM );
+#else
+	return false;
+#endif
 }
 
 inline const char *VPhysicsDLLName()

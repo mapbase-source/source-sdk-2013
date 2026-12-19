@@ -80,10 +80,17 @@ jobs:
     needs: check-changes
     strategy:
       matrix:
+        arch: [32, 64]
         configuration: [Release, Debug]
+        include:
+          - game: 'tf /hl2mp /episodic' # /episodic covers HL2 changes for most PRs
+            arch: 64
+          - game: 'hl2 /episodic'
+            arch: 32
     uses: ./.github/workflows/mapbase_build-base.yml
     with:
       configuration: ${{ matrix.configuration }}
-      game: 'tf /hl2mp /episodic' # /episodic covers HL2 changes for most PRs
+      game: ${{ matrix.game }}
       project-group: ${{ needs.check-changes.outputs.project-groups }}
+      arch: '${{ matrix.arch }}'
       build-linux: true # Disable this if you don't want to compile for Linux
