@@ -183,6 +183,8 @@ public:
 #ifdef MAPBASE_VSCRIPT
 	virtual HSCRIPT CreateScriptKeyValues( IScriptVM *pVM, KeyValues *pKV, bool bBorrow = false ) = 0;
 	virtual KeyValues *GetKeyValuesFromScriptKV( IScriptVM *pVM, HSCRIPT hSKV ) = 0;
+
+	virtual void SetUseBlobLib( bool bUseBlobLib ) = 0;
 #endif
 };
 

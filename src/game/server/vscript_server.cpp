@@ -2693,6 +2693,10 @@ bool VScriptServerInit()
 		}
 		if( scriptLanguage != SL_NONE )
 		{
+#ifdef MAPBASE_VSCRIPT
+			scriptmanager->SetUseBlobLib( ( gpGlobals->maxClients > 1 ) );
+#endif
+
 			if ( g_pScriptVM == NULL )
 				g_pScriptVM = scriptmanager->CreateVM( scriptLanguage );
 
