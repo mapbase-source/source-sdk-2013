@@ -250,16 +250,13 @@ struct ScriptEmitSound_t : public EmitSound_t
 	float GetSoundTime() { return m_flSoundTime; }
 	void SetSoundTime( float flSoundTime ) { m_flSoundTime = flSoundTime; }
 
-	// NOTE: Incorrectly returns float for boolean type.
-	// Fixing this would break scripts explicitly comparing against 0 or 1
-	// Keeping this would prevent implicit falseness check in a language such as Lua where 0.0 is truthy
-	float GetEmitCloseCaption() { return m_bEmitCloseCaption; }
+	bool GetEmitCloseCaption() { return m_bEmitCloseCaption; }
 	void SetEmitCloseCaption( bool bEmitCloseCaption ) { m_bEmitCloseCaption = bEmitCloseCaption; }
 
-	float GetWarnOnMissingCloseCaption() { return m_bWarnOnMissingCloseCaption; }
+	bool GetWarnOnMissingCloseCaption() { return m_bWarnOnMissingCloseCaption; }
 	void SetWarnOnMissingCloseCaption( bool bWarnOnMissingCloseCaption ) { m_bWarnOnMissingCloseCaption = bWarnOnMissingCloseCaption; }
 
-	float GetWarnOnDirectWaveReference() { return m_bWarnOnDirectWaveReference; }
+	bool GetWarnOnDirectWaveReference() { return m_bWarnOnDirectWaveReference; }
 	void SetWarnOnDirectWaveReference( bool bWarnOnDirectWaveReference ) { m_bWarnOnDirectWaveReference = bWarnOnDirectWaveReference; }
 
 	int GetSpeakerEntity() { return m_nSpeakerEntity; }
