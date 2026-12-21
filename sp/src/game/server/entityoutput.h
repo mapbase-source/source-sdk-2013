@@ -114,9 +114,19 @@ class CEntityOutputTemplate : public CBaseEntityOutput
 public:
 #ifdef MAPBASE_VSCRIPT
 	// Initialise type to allow script access
+	// This is primarily for getting values before they are set (which sets type).
+	// Without this, variants would return invalid (-1) instead of default (e.g. 0) values
+	// when they are fetched before their associated outputs were fired.
 	CEntityOutputTemplate() : CBaseEntityOutput()
 	{
-		m_Value.fieldType = fieldType;
+		// Only set types defined in both
+		// CVariantSaveDataOps::Save and CScriptNetPropManager::GetVarInfo
+		if ( fieldType == FIELD_INTEGER ||
+				fieldType == FIELD_FLOAT ||
+				fieldType == FIELD_EHANDLE ||
+				fieldType == FIELD_STRING ||
+				fieldType == FIELD_COLOR32 )
+			m_Value.fieldType = fieldType;
 	}
 #endif
 
