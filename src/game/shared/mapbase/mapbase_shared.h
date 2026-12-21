@@ -47,7 +47,6 @@ public:
 
 #ifdef CLIENT_DLL
 	void InitializeRTs();
-	void Shutdown();
 #endif
 
 	void ParseGenericManifest();
@@ -158,8 +157,6 @@ private:
 
 #ifdef CLIENT_DLL
 	bool m_bInitializedRTs = false;
-	CUtlVector<CTextureReference> m_CameraTextures;
-
 	CUtlMap<HKeySymbol, RenderTargetData_t> m_RenderTargetData;
 
 	CUtlVector<CUtlSymbol> m_CloseCaptionFileNames;

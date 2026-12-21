@@ -306,7 +306,7 @@ void CMapbaseSystem::RefreshCustomTalker()
 
 #ifdef CLIENT_DLL
 //-----------------------------------------------------------------------------
-// Initialize custom RT textures if necessary
+// Initialize custom RT texture data
 //-----------------------------------------------------------------------------
 void CMapbaseSystem::InitializeRTs()
 {
@@ -342,46 +342,7 @@ void CMapbaseSystem::InitializeRTs()
 		}
 		pKV->deleteThis();
 
-		int iNumCameras = CommandLine()->ParmValue( "-numcameratextures", 3 );
-
-		materials->BeginRenderTargetAllocation();
-
-		for (int i = 0; i < iNumCameras; i++)
-		{
-			char szName[32];
-			Q_snprintf( szName, sizeof(szName), "_rt_Camera%i", i );
-
-			int iRefIndex = m_CameraTextures.AddToTail();
-
-			//m_CameraTextures[iRefIndex].InitRenderTarget(
-			//	256, 256, RT_SIZE_DEFAULT,
-			//	g_pMaterialSystem->GetBackBufferFormat(),
-			//	MATERIAL_RT_DEPTH_SHARED, true, szName );
-
-			m_CameraTextures[iRefIndex].Init( g_pMaterialSystem->CreateNamedRenderTargetTextureEx2(
-				szName,
-				256, 256, RT_SIZE_DEFAULT,
-				g_pMaterialSystem->GetBackBufferFormat(),
-				MATERIAL_RT_DEPTH_SHARED,
-				0,
-				CREATERENDERTARGETFLAGS_HDR ) );
-		}
-
-		materials->EndRenderTargetAllocation();
-
 		m_bInitializedRTs = true;
-	}
-}
-
-void CMapbaseSystem::Shutdown()
-{
-	if (m_bInitializedRTs)
-	{
-		for (int i = 0; i < m_CameraTextures.Count(); i++)
-		{
-			m_CameraTextures[i].Shutdown();
-		}
-		m_bInitializedRTs = false;
 	}
 }
 #endif
