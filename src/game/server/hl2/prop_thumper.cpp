@@ -19,6 +19,11 @@
 #define THUMPER_RADIUS 1000
 #endif
 
+#ifdef MAPBASE
+#define SF_NO_DUST		1
+#define SF_NO_SHAKE		2
+#define SF_DISABLED		4
+#endif
 
 #define STATE_CHANGE_MODIFIER 0.02f
 #define THUMPER_SOUND_DURATION 1.5f
@@ -34,6 +39,8 @@ class CPropThumper : public CBaseAnimating
 public:
 	DECLARE_CLASS( CPropThumper, CBaseAnimating );
 	DECLARE_DATADESC();
+
+	CPropThumper( void );
 
 	virtual void Spawn( void );
 	virtual void Precache( void );
@@ -58,6 +65,12 @@ private:
 	EHANDLE m_hRepellantEnt;
 	int m_iDustScale;
 	
+
+#ifdef MAPBASE
+	// I would have used color24 instead of color32, but there is no FIELD_COLOR24
+	color32 m_DustColor;
+#endif
+
 	COutputEvent	m_OnThumped;	// Fired when thumper goes off
 
 #if HL2_EPISODIC
@@ -78,6 +91,9 @@ BEGIN_DATADESC( CPropThumper )
 #if HL2_EPISODIC
 	DEFINE_KEYFIELD( m_iEffectRadius, FIELD_INTEGER, "EffectRadius" ),
 #endif
+#ifdef MAPBASE
+	DEFINE_KEYFIELD( m_DustColor, FIELD_COLOR32, "DustColor" ),
+#endif
 	DEFINE_SOUNDPATCH( m_sndMotor ),
 	DEFINE_THINKFUNC( Think ),
 	DEFINE_INPUTFUNC( FIELD_VOID, "Disable", InputDisable ),
@@ -85,6 +101,15 @@ BEGIN_DATADESC( CPropThumper )
 
 	DEFINE_OUTPUT( m_OnThumped, "OnThumped" ),
 END_DATADESC()
+
+CPropThumper::CPropThumper()
+{
+#ifdef MAPBASE
+	m_DustColor.r = 217;
+	m_DustColor.g = 191;
+	m_DustColor.b = 133;
+#endif
+}
 
 void CPropThumper::Spawn( void )
 {
@@ -104,6 +129,11 @@ void CPropThumper::Spawn( void )
 
 	BaseClass::Spawn();
 
+#ifdef MAPBASE
+	if ( HasSpawnFlags( SF_DISABLED ) )
+		m_bEnabled = false;
+	else
+#endif
 	m_bEnabled = true;
 
 	SetThink( &CPropThumper::Think );
@@ -205,8 +235,23 @@ void CPropThumper::Thump ( void )
 		data.m_nEntIndex = entindex();
 		data.m_vOrigin = vOrigin;
 		data.m_flScale = m_iDustScale * m_flPlaybackRate;
+
+#ifdef MAPBASE
+		data.m_bCustomColors = true;
+		data.m_CustomColors.m_vecColor1.x = (float)m_DustColor.r / 255;
+		data.m_CustomColors.m_vecColor1.y = (float)m_DustColor.g / 255;
+		data.m_CustomColors.m_vecColor1.z = (float)m_DustColor.b / 255;
+
+		if ( !HasSpawnFlags( SF_NO_DUST ) )
+			DispatchEffect( "ThumperDust", data );
+
+		if ( !HasSpawnFlags( SF_NO_SHAKE ) )
+			UTIL_ScreenShake( vOrigin, 10.0 * m_flPlaybackRate, m_flPlaybackRate, m_flPlaybackRate / 2, THUMPER_RADIUS * m_flPlaybackRate, SHAKE_START, false );
+#else
 		DispatchEffect( "ThumperDust", data );
 		UTIL_ScreenShake( vOrigin, 10.0 * m_flPlaybackRate, m_flPlaybackRate, m_flPlaybackRate / 2, THUMPER_RADIUS * m_flPlaybackRate, SHAKE_START, false );
+#endif
+
 	}
 
 	EmitSound( "coast.thumper_dust" );

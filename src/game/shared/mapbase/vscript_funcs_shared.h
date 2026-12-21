@@ -236,6 +236,9 @@ struct ScriptEmitSound_t : public EmitSound_t
 	int GetFlags() { return m_nFlags; }
 	void SetFlags( int nFlags ) { m_nFlags = nFlags; }
 
+	int GetPitch() { return m_nPitch; }
+	void SetPitch( int nPitch ) { m_nPitch = nPitch; }
+
 	int GetSpecialDSP() { return m_nSpecialDSP; }
 	void SetSpecialDSP( int nSpecialDSP ) { m_nSpecialDSP = nSpecialDSP; }
 
@@ -247,13 +250,13 @@ struct ScriptEmitSound_t : public EmitSound_t
 	float GetSoundTime() { return m_flSoundTime; }
 	void SetSoundTime( float flSoundTime ) { m_flSoundTime = flSoundTime; }
 
-	float GetEmitCloseCaption() { return m_bEmitCloseCaption; }
+	bool GetEmitCloseCaption() { return m_bEmitCloseCaption; }
 	void SetEmitCloseCaption( bool bEmitCloseCaption ) { m_bEmitCloseCaption = bEmitCloseCaption; }
 
-	float GetWarnOnMissingCloseCaption() { return m_bWarnOnMissingCloseCaption; }
+	bool GetWarnOnMissingCloseCaption() { return m_bWarnOnMissingCloseCaption; }
 	void SetWarnOnMissingCloseCaption( bool bWarnOnMissingCloseCaption ) { m_bWarnOnMissingCloseCaption = bWarnOnMissingCloseCaption; }
 
-	float GetWarnOnDirectWaveReference() { return m_bWarnOnDirectWaveReference; }
+	bool GetWarnOnDirectWaveReference() { return m_bWarnOnDirectWaveReference; }
 	void SetWarnOnDirectWaveReference( bool bWarnOnDirectWaveReference ) { m_bWarnOnDirectWaveReference = bWarnOnDirectWaveReference; }
 
 	int GetSpeakerEntity() { return m_nSpeakerEntity; }

@@ -1,11 +1,13 @@
-(Describe your PR here and then fill out the checklist at the bottom)
+<!--Please make sure your pull request:
+
+		1. Follows all guidelines in the CONTRIBUTING.md file
+		
+		2. Targets a `develop` branch OR targets another branch with a specific goal in mind
+		
+	Then, replace this comment with your PR's description.
+	Tick the box below if you want a specific merge strategy.-->
 
 ---
 
-#### Does this PR close any issues?
-* (Optional) Insert issue number(s) and any related info here
-
-<!-- Replace [ ] with [x] for each item your PR satisfies -->
-#### PR Checklist
-- [ ] **My PR follows all guidelines in the CONTRIBUTING.md file**
-- [ ] My PR targets a `develop` branch OR targets another branch with a specific goal in mind
+<!-- If checked, the PR's history will be preserved via merge commit. If not, then the PR will be squashed or rebased.-->
+- [ ] *This branch has been used elsewhere and/or will continue to be used after this pull request*

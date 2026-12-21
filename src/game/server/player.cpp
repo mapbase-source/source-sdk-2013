@@ -468,7 +468,7 @@ BEGIN_DATADESC( CBasePlayer )
 
 #ifdef MAPBASE
 	DEFINE_FIELD( m_bInTriggerFall, FIELD_BOOLEAN ),
-
+	DEFINE_FIELD( m_bDrawPlayerLegs, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bDrawPlayerModelExternally, FIELD_BOOLEAN ),
 #endif
 
@@ -488,6 +488,7 @@ BEGIN_DATADESC( CBasePlayer )
 	DEFINE_INPUTFUNC( FIELD_STRING, "HandleMapEvent", InputHandleMapEvent ),
 #ifdef MAPBASE
 	DEFINE_INPUTFUNC( FIELD_BOOLEAN, "SetSuppressAttacks", InputSetSuppressAttacks ),
+	DEFINE_INPUTFUNC( FIELD_STRING, "SendHUDAnimation", InputSendHUDAnimation ),
 #endif
 
 	DEFINE_FIELD( m_nNumCrouches, FIELD_INTEGER ),
@@ -8858,15 +8859,19 @@ void CMovementSpeedMod::InputEnable(inputdata_t &data)
 			
 			pPlayer->HideViewModels();
 		}
-
-		// Turn off the flashlight
-		if ( pPlayer->FlashlightIsOn() )
-		{
-			pPlayer->FlashlightTurnOff();
-		}
 		
-		// Disable the flashlight's further use
-		pPlayer->SetFlashlightEnabled( false );
+		if ( !HasSpawnFlags( SF_SPEED_MOD_DONT_SUPPRESS_FLASHLIGHT ) )
+		{
+			// Turn off the flashlight
+			if ( pPlayer->FlashlightIsOn() )
+			{
+				pPlayer->FlashlightTurnOff();
+			}
+		
+			// Disable the flashlight's further use
+			pPlayer->SetFlashlightEnabled( false );
+		}
+
 		pPlayer->DisableButtons( GetDisabledButtonMask() );
 
 		// Hide the HUD
@@ -8901,9 +8906,13 @@ void CMovementSpeedMod::InputDisable(inputdata_t &data)
 				pPlayer->GetActiveWeapon()->Deploy();
 			}
 		}
+		
+		if ( !HasSpawnFlags( SF_SPEED_MOD_DONT_SUPPRESS_FLASHLIGHT ) )
+		{
+			// Allow the flashlight again
+			pPlayer->SetFlashlightEnabled( true );
+		}
 
-		// Allow the flashlight again
-		pPlayer->SetFlashlightEnabled( true );
 		pPlayer->EnableButtons( GetDisabledButtonMask() );
 
 		// Restore the HUD
@@ -9910,6 +9919,20 @@ void CBasePlayer::InputSetSuppressAttacks( inputdata_t &inputdata )
 	inputdata.value.Bool() ?
 		AddSpawnFlags( SF_PLAYER_SUPPRESS_FIRING ) :
 		RemoveSpawnFlags( SF_PLAYER_SUPPRESS_FIRING );
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: 
+// Input  : &inputdata -
+//-----------------------------------------------------------------------------
+void CBasePlayer::InputSendHUDAnimation( inputdata_t &inputdata )
+{
+	CSingleUserRecipientFilter filter( this );
+	filter.MakeReliable();
+
+	UserMessageBegin( filter, "HudAnim" );
+		WRITE_STRING( inputdata.value.String() ); // anim name
+	MessageEnd();
 }
 #endif
 
