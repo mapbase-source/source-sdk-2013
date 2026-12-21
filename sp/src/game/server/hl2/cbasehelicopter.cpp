@@ -1115,15 +1115,11 @@ void CBaseHelicopter::UpdateRotorWashVolume()
 //------------------------------------------------------------------------------
 float CBaseHelicopter::GetRotorVolume( void )
 {
-	if ( m_bSuppressSound )
-		return 0.0f;
-
 #ifdef MAPBASE
-	if ( m_flRotorSoundScale != 1.0f )
-		return m_flRotorSoundScale;
+	return m_bSuppressSound ? 0.0f : m_flRotorSoundScale;
+#else
+	return m_bSuppressSound ? 0.0f : 1.0f;
 #endif
-
-	return 1.0f;
 }
 
 
