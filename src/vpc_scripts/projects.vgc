@@ -10,12 +10,12 @@
 
 $Project "bsppack"
 {
-	"utils\bsppack\bsppack.vpc"
+	"utils\bsppack\bsppack.vpc" [$WINDOWS]
 }
 
 $Project "bspzip"
 {
-	"utils\bspzip\bspzip.vpc"
+	"utils\bspzip\bspzip.vpc" [$WINDOWS]
 }
 
 $Project "captioncompiler"
