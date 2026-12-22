@@ -2139,8 +2139,6 @@ ITexture *CBaseVSShader::GetFallbackDepthTexture( IShaderDynamicAPI *pShaderAPI,
 		}
 		else if ( iFlashlightShadowIndex <= ( iMaxIntParam + (FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_LAST - FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST) ) )
 		{
-			iFlashlightShadowIndex -= iMaxIntParam;
-
 			// Horrid, but necessary.
 			float flPtr[sizeof( intp ) / sizeof( float )];
 			flPtr[0] = pShaderAPI->GetFloatRenderingParameter( FLOAT_FLASHLIGHT_DEPTHTEXTURE_FALLBACK_FIRST + iFlashlightShadowIndex );
