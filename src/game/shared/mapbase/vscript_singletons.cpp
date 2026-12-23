@@ -46,6 +46,7 @@
 #endif
 
 #include "vscript_singletons.h"
+#include "vscript_singletons.nut"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -4982,11 +4983,7 @@ public:
 #endif
 	}
 #ifdef GAME_DLL
-#ifdef VSCRIPT_PRIORITIZE_TF2_SYNTAX
-	const char *GetClientConvarValue( const char* cvar, int index )
-#else
 	const char *GetClientConvarValue( int index, const char* cvar )
-#endif
 	{
 		return engine->GetClientConVarValue( index, cvar );
 	}
@@ -5331,7 +5328,7 @@ BEGIN_SCRIPTDESC_ROOT_NAMED( CScriptConvarAccessor, "CConvars", SCRIPT_SINGLETON
 	DEFINE_SCRIPTFUNC( UnregisterCommand, "unregister a console command." )
 	DEFINE_SCRIPTFUNC( GetCommandClient, "returns the player who issued this console command." )
 #ifdef GAME_DLL
-	DEFINE_SCRIPTFUNC( GetClientConvarValue, "Get a convar keyvalue for a specified client" )
+	DEFINE_SCRIPTFUNC( GetClientConvarValue, SCRIPT_HIDE )
 #endif
 	DEFINE_SCRIPTFUNC( GetFloat, "Returns the convar as a float. May return null if no such convar." )
 	DEFINE_SCRIPTFUNC( GetInt, "Returns the convar as an int. May return null if no such convar." )
@@ -5708,6 +5705,8 @@ void RegisterScriptSingletons()
 #ifndef CLIENT_DLL
 	ScriptRegisterFunction( g_pScriptVM, FireGameEventLocal, "Fire a game event without broadcasting to the client." );
 #endif
+
+	g_pScriptVM->Run( g_Script_singletons_init );
 
 	g_pScriptVM->RegisterInstance( &g_ScriptNetPropManager, "NetProps" );
 	g_pScriptVM->RegisterInstance( &g_ScriptLocalize, "Localize" );
