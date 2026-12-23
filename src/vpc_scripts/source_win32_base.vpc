@@ -96,6 +96,6 @@ $Configuration
 		// normally, MSVC sets it to C++97, for VC6 compatibility. This is stupid. and C++97 doesn't even exist!
 		// mimalloc (by Microsoft) naively relies on this being set to the proper values, due to how poorly
 		// documented this terrible hack is -- which is important if we ever wanted to ship that on Windows.
-		$AdditionalOptions	"$BASE /Zc:__cplusplus" [$AT_LEAST_VS2017]
+		$AdditionalOptions	"$BASE /Zc:__cplusplus /std:c++17" [$AT_LEAST_VS2017]
 	}
 }
