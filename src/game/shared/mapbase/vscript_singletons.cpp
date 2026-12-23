@@ -5328,7 +5328,7 @@ BEGIN_SCRIPTDESC_ROOT_NAMED( CScriptConvarAccessor, "CConvars", SCRIPT_SINGLETON
 	DEFINE_SCRIPTFUNC( UnregisterCommand, "unregister a console command." )
 	DEFINE_SCRIPTFUNC( GetCommandClient, "returns the player who issued this console command." )
 #ifdef GAME_DLL
-	DEFINE_SCRIPTFUNC( GetClientConvarValue, SCRIPT_HIDE )
+	DEFINE_SCRIPTFUNC( GetClientConvarValue, "Get a convar keyvalue for a specified client" )
 #endif
 	DEFINE_SCRIPTFUNC( GetFloat, "Returns the convar as a float. May return null if no such convar." )
 	DEFINE_SCRIPTFUNC( GetInt, "Returns the convar as an int. May return null if no such convar." )
@@ -5706,7 +5706,9 @@ void RegisterScriptSingletons()
 	ScriptRegisterFunction( g_pScriptVM, FireGameEventLocal, "Fire a game event without broadcasting to the client." );
 #endif
 
+#ifdef GAME_DLL
 	g_pScriptVM->Run( g_Script_singletons_init );
+#endif
 
 	g_pScriptVM->RegisterInstance( &g_ScriptNetPropManager, "NetProps" );
 	g_pScriptVM->RegisterInstance( &g_ScriptLocalize, "Localize" );
