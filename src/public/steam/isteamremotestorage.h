@@ -101,11 +101,14 @@ enum EWorkshopFileType
 	k_EWorkshopFileTypeControllerBinding	  = 12,		// Steam Controller bindings
 	k_EWorkshopFileTypeSteamworksAccessInvite = 13,		// internal
 	k_EWorkshopFileTypeSteamVideo			  = 14,		// Steam video
+#ifdef SDK_MP
 	k_EWorkshopFileTypeGameManagedItem		  = 15,		// managed completely by the game, not the user, and not shown on the web
 
 	// Update k_EWorkshopFileTypeMax if you add values.
 	k_EWorkshopFileTypeMax = 16
-	
+#else
+	k_EWorkshopFileTypeMax = 15
+#endif
 };
 
 enum EWorkshopVote
