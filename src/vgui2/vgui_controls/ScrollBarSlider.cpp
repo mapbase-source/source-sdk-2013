@@ -361,7 +361,9 @@ void ScrollBarSlider::Paint()
 	if ( !IsSliderVisible() )	
 		return;
 
+#ifdef SDK_MP
 	int nRepeats = Max( QuickPropScale( 1 ), 1 );
+#endif
 	Color col = GetFgColor();
 	surface()->DrawSetColor(col);
 
@@ -369,29 +371,49 @@ void ScrollBarSlider::Paint()
 	{
 		if ( GetPaintBackgroundType() == 2 )
 		{
+#ifdef SDK_MP
 			DrawBox( nRepeats, _nobPos[0], wide - nRepeats, _nobPos[1] - _nobPos[0], col, 1.0f );
+#else
+			DrawBox( 1, _nobPos[0], wide - 2, _nobPos[1] - _nobPos[0], col, 1.0f );
+#endif
 		}
 		else
 		{
 			// Nob
+#ifdef SDK_MP
 			surface()->DrawFilledRect(0, _nobPos[0], wide - nRepeats, _nobPos[1]);
+#else
+			surface()->DrawFilledRect(1, _nobPos[0], wide - 2, _nobPos[1]);
+#endif
 		}
 
 		// border
 		if (_ScrollBarSliderBorder)
 		{
+#ifdef SDK_MP
 			_ScrollBarSliderBorder->Paint2(0, _nobPos[0], wide - nRepeats, _nobPos[1], -1, 0, 0, nRepeats );
+#else
+			_ScrollBarSliderBorder->Paint(0, _nobPos[0], wide, _nobPos[1]);
+#endif
 		}
 	}
 	else
 	{
 		// horizontal nob
+#ifdef SDK_MP
 		surface()->DrawFilledRect(_nobPos[0], nRepeats, _nobPos[1], tall - nRepeats * 2 );
+#else
+		surface()->DrawFilledRect(_nobPos[0], 1, _nobPos[1], tall - 2 );
+#endif
 
 		// border
 		if (_ScrollBarSliderBorder)
 		{
+#ifdef SDK_MP
 			_ScrollBarSliderBorder->Paint2(_nobPos[0] - nRepeats, nRepeats, _nobPos[1], tall, -1, 0, 0, nRepeats );
+#else
+			_ScrollBarSliderBorder->Paint(_nobPos[0] - 1, 1, _nobPos[1], tall );
+#endif
 		}
 	}
 

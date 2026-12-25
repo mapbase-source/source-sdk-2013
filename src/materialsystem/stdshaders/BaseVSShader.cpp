@@ -1898,7 +1898,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 			vshIndex.SetNORMALMAP( vars.m_bBump );
 			vshIndex.SetSEAMLESS( bSeamless );
 			vshIndex.SetDETAIL( bDetail );
-			pShaderShadow->SetVertexShader( "lightmappedgeneric_flashlight_vs20", vshIndex.GetIndex() );
+			pShaderShadow->SetVertexShader( SHADER_PREFIX "lightmappedgeneric_flashlight_vs20", vshIndex.GetIndex() );
 
 			unsigned int flags = VERTEX_POSITION | VERTEX_NORMAL;
 			if( vars.m_bBump )
@@ -1917,7 +1917,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 		{
 			vertexlitgeneric_flashlight_vs11_Static_Index vshIndex;
 			vshIndex.SetTEETH( vars.m_bTeeth );
-			pShaderShadow->SetVertexShader( "vertexlitgeneric_flashlight_vs11", vshIndex.GetIndex() );
+			pShaderShadow->SetVertexShader( SHADER_PREFIX "vertexlitgeneric_flashlight_vs11", vshIndex.GetIndex() );
 
 			unsigned int flags = VERTEX_POSITION | VERTEX_NORMAL;
 			int numTexCoords = 1;
@@ -1941,7 +1941,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 			pshIndex.SetDETAILTEXTURE( bDetail );
 			pshIndex.SetDETAIL_BLEND_MODE( nDetailBlendMode );
 			pshIndex.SetFLASHLIGHTDEPTHFILTERMODE( nShadowFilterMode );
-			pShaderShadow->SetPixelShader( "flashlight_ps20b", pshIndex.GetIndex() );
+			pShaderShadow->SetPixelShader( SHADER_PREFIX "flashlight_ps20b", pshIndex.GetIndex() );
 		}
 		else
 		{
@@ -1952,7 +1952,7 @@ void CBaseVSShader::DrawFlashlight_dx90( IMaterialVar** params, IShaderDynamicAP
 			pshIndex.SetSEAMLESS( bSeamless );
 			pshIndex.SetDETAILTEXTURE( bDetail );
 			pshIndex.SetDETAIL_BLEND_MODE( nDetailBlendMode );
-			pShaderShadow->SetPixelShader( "flashlight_ps20", pshIndex.GetIndex() );
+			pShaderShadow->SetPixelShader( SHADER_PREFIX "flashlight_ps20", pshIndex.GetIndex() );
 		}
 		FogToBlack();
 	}

@@ -38,6 +38,14 @@ on:
         - game
         - shaders
         - maptools
+      arch:
+        description: 'Which architecture to build for'
+        default: '64'
+        required: false
+        type: choice
+        options:
+        - 64
+        - 32
       build-windows:
         description: 'Build on Windows?'
         default: true
@@ -56,5 +64,6 @@ jobs:
       configuration: '${{ github.event.inputs.configuration }}'
       game: '${{ github.event.inputs.game }}'
       project-group: '${{ github.event.inputs.project-group }}'
+      arch: '${{ github.event.inputs.arch }}'
       build-windows: "${{ github.event.inputs.build-windows == 'true' }}"
       build-linux: "${{ github.event.inputs.build-linux == 'true' }}"

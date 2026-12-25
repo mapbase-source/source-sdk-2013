@@ -159,7 +159,7 @@ Vector getVectorFromString(const char* pString)
 	char tempString[128];
 	Q_strncpy(tempString, pString, sizeof(tempString));
 
-	Vector result;
+	Vector result = vec3_origin;
 	int i = 0;
 	char* token = strtok(tempString, ",");
 	while (token)

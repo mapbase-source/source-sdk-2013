@@ -30,7 +30,9 @@ $Project "VVIS"
 {
 	$Folder	"Source Files"
 	{
-		-$File	"$SRCDIR\public\tier0\memoverride.cpp"
+		// SP/MP branch separation (see sdk_sp_branch.vpc.vpc)
+		-$File	"$SRCDIR\public_sp\tier0\memoverride.cpp" [$WIN32||$LINUX32]
+		-$File	"$SRCDIR\public\tier0\memoverride.cpp" [$WIN64||$LINUX64]
 
 		$File	"..\common\bsplib.cpp"
 		$File	"..\common\cmdlib.cpp"
@@ -41,8 +43,8 @@ $Project "VVIS"
 		$File	"$SRCDIR\public\lumpfiles.cpp"
 		$File	"..\common\mpi_stats.cpp" [$WIN32 && !$SOURCESDK]
 		$File	"mpivis.cpp" [$WIN32 && !$SOURCESDK]
-		$File	"$SRCDIR\public\filesystem_init.cpp" [!$WIN32]
-		$File	"..\common\filesystem_tools.cpp" [!$WIN32]
+		$File	"$SRCDIR\public\filesystem_init.cpp" //[!$WIN32] // SDK_SP compat
+		$File	"..\common\filesystem_tools.cpp" //[!$WIN32] // SDK_SP compat
 		$File	"..\common\MySqlDatabase.cpp" [!$SOURCESDK]
 		$File	"..\common\pacifier.cpp"
 		$File	"$SRCDIR\public\scratchpad3d.cpp"
@@ -101,7 +103,7 @@ $Project "VVIS"
 		$Lib mathlib
 		$Lib tier2
 		$Lib vmpi [$WIN32 && !$SOURCESDK]
-		$Lib "$LIBCOMMON/lzma"
-		$File "$SRCDIR\thirdparty\libcurl\lib\win32\libcurl.lib" [$WIN32]
+		$Lib "$LIBCOMMON/lzma" [$SDK_MP]
+		//$File "$SRCDIR\thirdparty\libcurl\lib\win32\libcurl.lib" [$WIN32] // SDK_SP compat
 	}
 }

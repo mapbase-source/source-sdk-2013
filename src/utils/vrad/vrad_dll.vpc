@@ -43,8 +43,8 @@ $Project "VRAD"
 		$File	"macro_texture.cpp"
 		$File	"..\common\mpi_stats.cpp" [$WIN32 && !$SOURCESDK]
 		$File	"mpivrad.cpp" [$WIN32 && !$SOURCESDK]
-		$File	"$SRCDIR\public\filesystem_init.cpp" [!$WIN32]
-		$File	"..\common\filesystem_tools.cpp" [!$WIN32]
+		$File	"$SRCDIR\public\filesystem_init.cpp" //[!$WIN32] // SDK_SP compat
+		$File	"..\common\filesystem_tools.cpp" //[!$WIN32] // SDK_SP compat
 		$File	"..\common\MySqlDatabase.cpp" [!$SOURCESDK]
 		$File	"..\common\pacifier.cpp"
 		$File	"..\common\physdll.cpp"
@@ -223,8 +223,8 @@ $Project "VRAD"
 		$Lib tier2
 		$Lib vmpi [$WIN32 && !$SOURCESDK]
 		$Lib vtf
-		$Lib "$LIBCOMMON/lzma"
-		$File "$SRCDIR\thirdparty\libcurl\lib\win32\libcurl.lib" [$WIN32]
+		$Lib "$LIBCOMMON/lzma" [$SDK_MP]
+		//$File "$SRCDIR\thirdparty\libcurl\lib\win32\libcurl.lib" [$WIN32] // SDK_SP compat
 	}
 
 	$File	"notes.txt"

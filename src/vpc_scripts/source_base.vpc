@@ -54,3 +54,8 @@ $Configuration "Release"
 		$PreprocessorDefinitions		"$BASE;MAPBASE_MP"	[$MAPBASE&&($MOD_HL2MP||$MOD_TF)]
 	}
 }
+
+//-----------------------------------------------------------------------------
+
+// MP/SP compatibility
+$Include "$SRCDIR\vpc_scripts\sdk_sp_branch.vpc"
