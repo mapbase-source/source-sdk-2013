@@ -1816,6 +1816,7 @@ void CWeaponRPG::PrimaryAttack( void )
 	}
 #endif
 
+#ifndef CLIENT_DLL
 #ifdef HL2_EPISODIC
 	if( hl2_episodic.GetBool() )
 	{
@@ -1828,10 +1829,12 @@ void CWeaponRPG::PrimaryAttack( void )
 		{
 			if( ppAIs[ i ]->m_iClassname == iszStriderClassname )
 			{
-				ppAIs[ i ]->DispatchInteraction( g_interactionPlayerLaunchedRPG, NULL, m_hMissile );
+				extern int g_interactionPlayerLaunchedRPG;
+				ppAIs[ i ]->DispatchInteraction( g_interactionPlayerLaunchedRPG, NULL, pMissile );
 			}
 		}
 	}
+#endif
 #endif
 }
 

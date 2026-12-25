@@ -646,7 +646,12 @@ void CWeaponStriderBuster::Detonate( void )
 	if ( !m_bDud && pVictim )
 	{
 		// Kill the strider (with magic effect)
+#ifdef MAPBASE_MP
+		// TODO: Store thrower from CWeaponStriderBuster::Launch() and credit
+		CBasePlayer *pPlayer = UTIL_GetNearestPlayer( GetAbsOrigin() );
+#else
 		CBasePlayer *pPlayer = AI_GetSinglePlayer();
+#endif
 		CTakeDamageInfo info( pPlayer, this, RandomVector( -100.0f, 100.0f ), GetAbsOrigin(), pVictim->GetHealth(), DMG_GENERIC );
 		pVictim->TakeDamage( info );
 

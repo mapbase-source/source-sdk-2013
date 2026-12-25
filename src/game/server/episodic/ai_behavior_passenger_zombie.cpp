@@ -299,7 +299,11 @@ void CAI_PassengerBehaviorZombie::GatherConditions( void )
 		
 		// Determine if we can latch on to the vehicle (out of sight)
 		ClearCondition( COND_PASSENGER_ZOMBIE_CAN_ATTACH_TO_VEHICLE );
+#ifdef MAPBASE_MP
+		CBasePlayer *pPlayer = UTIL_GetNearestPlayer( GetAbsOrigin() );
+#else
 		CBasePlayer *pPlayer = AI_GetSinglePlayer();
+#endif
 		
 		if ( pPlayer != NULL && 
 			 GetOuter()->GetEnemy() == pPlayer && 
