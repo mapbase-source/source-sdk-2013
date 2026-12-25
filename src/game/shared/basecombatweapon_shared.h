@@ -476,9 +476,6 @@ public:
 #endif
 
 #ifdef MAPBASE_VSCRIPT
-	void				ScriptSetClip1( int ammo ) { m_iClip1 = ammo; }
-	void				ScriptSetClip2( int ammo ) { m_iClip2 = ammo; }
-
 	HSCRIPT				ScriptGetOwner();
 	void				ScriptSetOwner( HSCRIPT owner );
 
