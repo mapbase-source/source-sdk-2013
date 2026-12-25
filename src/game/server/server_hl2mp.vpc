@@ -9,6 +9,7 @@ $Macro GAMENAME 	"hl2mp" [!$SOURCESDK]
 $Macro GAMENAME 	"mod_hl2mp" [$SOURCESDK]
 
 $Conditional "MOD_HL2" 1	// Add this to your mod's VPC if it's a mod of HL2
+$Conditional "MOD_HL2MP" 1	// Add this to your mod's VPC if it's a mod of HL2MP
 
 $Include "$SRCDIR\game\server\server_base.vpc"
 $Include "$SRCDIR\game\server\nav_mesh.vpc"
