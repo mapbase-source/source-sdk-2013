@@ -421,12 +421,15 @@ bool C_SoundscapeSystem::Init()
 	}
 
 #ifdef MAPBASE
-	if (filesystem->FileExists(VarArgs("maps/%s_soundscapes.txt", mapname)))
+	char szAlternateFile[MAX_PATH];		// Can't use VarArgs here because it would overwrite the above
+	V_snprintf( szAlternateFile, sizeof( szAlternateFile ), "maps/%s_soundscapes.txt", mapname );
+
+	if (filesystem->FileExists( szAlternateFile ))
 	{
 		// A Mapbase-specific file exists. Load that instead.
 		// Any additional soundscape files, like the original scripts/soundscapes version,
 		// could be loaded through #include and/or #base.
-		mapSoundscapeFilename = VarArgs("maps/%s_soundscapes.txt", mapname);
+		mapSoundscapeFilename = szAlternateFile;
 	}
 #endif
 
