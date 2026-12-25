@@ -1,0 +1,15 @@
+//-----------------------------------------------------------------------------
+//	protobuf_include.vpc
+//
+//	Project Script
+//-----------------------------------------------------------------------------
+
+$MacroRequired "PLATFORM"
+
+$Project
+{
+	$Folder "Link Libraries"
+	{
+		$Lib protobuf
+	}
+}
