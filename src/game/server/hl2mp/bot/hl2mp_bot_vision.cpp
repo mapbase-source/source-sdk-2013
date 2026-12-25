@@ -8,10 +8,18 @@
 #include "hl2mp_player.h"
 #include "hl2mp_gamerules.h"
 
+#ifdef MAPBASE
+#include "ai_basenpc.h"
+#endif
+
 ConVar hl2mp_bot_choose_target_interval( "hl2mp_bot_choose_target_interval", "0.3f", FCVAR_CHEAT, "How often, in seconds, a HL2MPBot can reselect his target" );
 ConVar hl2mp_bot_sniper_choose_target_interval( "hl2mp_bot_sniper_choose_target_interval", "3.0f", FCVAR_CHEAT, "How often, in seconds, a zoomed-in Sniper can reselect his target" );
 
 extern ConVar hl2mp_bot_ignore_real_players;
+
+#ifdef MAPBASE
+extern ConVar hl2mp_bot_consider_npcs;
+#endif
 
 //------------------------------------------------------------------------------------------
 void CHL2MPBotVision::CollectPotentiallyVisibleEntities( CUtlVector< CBaseEntity* >* potentiallyVisible )
@@ -80,6 +88,22 @@ void CHL2MPBotVision::UpdatePotentiallyVisibleNPCVector( void )
 				m_potentiallyVisibleNPCVector.AddToTail( botEntity );
 			}
 		}
+
+#ifdef MAPBASE
+		if (hl2mp_bot_consider_npcs.GetBool())
+		{
+			CAI_BaseNPC **ppAIs = g_AI_Manager.AccessAIs();
+			for ( int i = 0; i < g_AI_Manager.NumAIs(); i++ )
+			{
+				CAI_BaseNPC *pNPC = ppAIs[i];
+
+				if ( !pNPC->IsAlive() )
+					continue;
+
+				m_potentiallyVisibleNPCVector.AddToTail( ppAIs[i] );
+			}
+		}
+#endif
 	}
 }
 
