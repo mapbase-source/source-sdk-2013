@@ -2457,6 +2457,12 @@ bool CHL2MPBot::IsEnemy( const CBaseEntity* them ) const
 	}
 	else
 	{
+#ifdef BASIC_HL2MP_COOP
+		// All players are friendly by default in co-op
+		if ( HL2MPRules() && HL2MPRules()->IsCoOp() )
+			return false;
+#endif
+
 		if ( them->GetTeamNumber() == TEAM_UNASSIGNED )
 			return true;
 
@@ -2476,6 +2482,21 @@ bool CHL2MPBot::IsFriend( const CBaseEntity* them ) const
 			const CAI_BaseNPC *pNPC = static_cast<const CAI_BaseNPC *>(them);
 			return pNPC->m_nDefaultPlayerRelationship == GR_TEAMMATE;
 		}
+	}
+
+	if ( !them->IsPlayer() )
+		return false;
+
+	if ( HL2MPRules() && !HL2MPRules()->IsTeamplay() )
+	{
+#ifdef BASIC_HL2MP_COOP
+		// All players are friendly by default in co-op
+		if ( HL2MPRules()->IsCoOp() )
+			return true;
+#endif
+
+		if ( them->GetTeamNumber() == TEAM_UNASSIGNED )
+			return false;
 	}
 #endif
 
