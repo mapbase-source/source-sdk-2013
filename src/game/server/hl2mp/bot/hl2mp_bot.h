@@ -150,6 +150,7 @@ public:
 	bool IsEnvironmentNoisy( void ) const;							// return true if there are/have been loud noises (ie: non-quiet weapons) nearby very recently
 
 	bool IsEnemy( const CBaseEntity* them ) const OVERRIDE;
+	bool IsFriend( const CBaseEntity* them ) const OVERRIDE;
 
 	CBaseHL2MPBludgeonWeapon *GetBludgeonWeapon( void );
 

@@ -42,6 +42,10 @@ ConVar hl2mp_bot_fire_weapon_allowed( "hl2mp_bot_fire_weapon_allowed", "1", FCVA
 ConVar hl2mp_bot_allow_retreat( "hl2mp_bot_allow_retreat", "1", FCVAR_CHEAT, "If zero, bots will not attempt to retreat if they are are in a bad situation." );
 ConVar hl2mp_bot_physcannon_wait_fire_time( "hl2mp_bot_physcannon_wait_fire_time", "1", FCVAR_CHEAT, "Time to wait after picking up a prop to firing." );
 
+#ifdef MAPBASE
+ConVar hl2mp_bot_weigh_threat_scores( "hl2mp_bot_weigh_threat_scores", "1", FCVAR_CHEAT );
+#endif
+
 //---------------------------------------------------------------------------------------------
 Action< CHL2MPBot > *CHL2MPBotMainAction::InitialContainedAction( CHL2MPBot *me )
 {
@@ -654,6 +658,57 @@ void CHL2MPBotMainAction::FireWeaponAtEnemy( CHL2MPBot *me )
 }
 
 
+#ifdef MAPBASE
+//---------------------------------------------------------------------------------------------
+/**
+ * Compute nearby friends influence and visible enemy influence
+ */
+class CHL2MPCompareFriendFoeInfluence : public IVision::IForEachKnownEntity
+{
+public:
+	CHL2MPCompareFriendFoeInfluence( CHL2MPBot *me )
+	{
+		m_me = me;
+		m_friendScore = 0.8f;	// HL2MP bots are aggressive on their own
+		m_foeScore = 0;
+	}
+
+	virtual bool Inspect( const CKnownEntity &known )
+	{
+		if ( known.GetEntity()->IsAlive() )
+		{
+			const float nearRange = 750.0f;
+			if ( m_me->IsRangeLessThan( known.GetEntity(), nearRange ) )
+			{
+				if ( m_me->IsFriend( known.GetEntity() ) )
+				{
+					m_friendScore += m_me->GetThreatDanger( known.GetEntity()->MyCombatCharacterPointer() );
+				}
+				else if ( known.WasEverVisible() && known.GetTimeSinceLastSeen() < 3.0f && m_me->IsEnemy( known.GetEntity() ) )
+				{
+					// ignore disguised spies, etc
+					if ( m_me->GetVisionInterface()->IsIgnored( known.GetEntity() ) )
+						return true;
+
+					// only count them if they are facing me
+					if ( UTIL_IsFacingWithinTolerance( known.GetEntity(), m_me->EyePosition(), 0.5f ) )
+					{
+						m_foeScore += m_me->GetThreatDanger( known.GetEntity()->MyCombatCharacterPointer() );
+					}
+				}
+			}
+		}
+
+		return true;
+	}
+
+	CHL2MPBot *m_me;
+	float m_friendScore;
+	float m_foeScore;
+};
+#endif
+
+
 //---------------------------------------------------------------------------------------------
 /**
  * If we're outnumbered, retreat and wait for backup - unless we're ubered!
@@ -684,6 +739,21 @@ QueryResultType	CHL2MPBotMainAction::ShouldRetreat( const INextBot *bot ) const
 	// don't retreat if we're ignoring enemies
 	if ( me->HasAttribute( CHL2MPBot::IGNORE_ENEMIES ) )
 		return ANSWER_NO;
+
+#ifdef MAPBASE
+	if (hl2mp_bot_weigh_threat_scores.GetBool())
+	{
+		CHL2MPCompareFriendFoeInfluence compare( me );
+		me->GetVisionInterface()->ForEachKnownEntity( compare );
+
+		//Msg( "CHL2MPCompareFriendFoeInfluence: friend score %f, foe score %f\n", compare.m_friendScore, compare.m_foeScore );
+
+		if ( compare.m_friendScore < compare.m_foeScore )
+		{
+			return ANSWER_YES;
+		}
+	}
+#endif
 
 	return ANSWER_NO;
 }

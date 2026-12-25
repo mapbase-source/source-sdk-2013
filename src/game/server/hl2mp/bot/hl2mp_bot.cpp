@@ -32,6 +32,12 @@ ConVar hl2mp_bot_shotgunner_range( "hl2mp_bot_shotgunner_range", "320", FCVAR_NO
 ConVar hl2mp_bot_prop_freak_ratio( "hl2mp_bot_prop_freak_ratio", "0.3", FCVAR_NONE );
 ConVar hl2mp_bot_prop_hater_ratio( "hl2mp_bot_prop_hater_ratio", "0.3", FCVAR_NONE );
 
+#ifdef MAPBASE
+ConVar hl2mp_bot_consider_npcs( "hl2mp_bot_consider_npcs", "1", FCVAR_CHEAT );
+ConVar hl2mp_bot_npc_strider_threat_dist( "hl2mp_bot_npc_strider_threat_dist", "1000", FCVAR_NONE );
+ConVar hl2mp_bot_npc_antlionguard_threat_dist( "hl2mp_bot_npc_antlionguard_threat_dist", "750", FCVAR_NONE );
+#endif
+
 extern ConVar hl2mp_bot_fire_weapon_min_time;
 extern ConVar hl2mp_bot_difficulty;
 extern ConVar hl2mp_bot_farthest_visible_theater_sample_count;
@@ -1354,6 +1360,54 @@ float CHL2MPBot::GetThreatDanger( CBaseCombatCharacter *who ) const
 #endif
 	}
 
+#ifdef MAPBASE
+	if ( hl2mp_bot_consider_npcs.GetBool() && who->IsNPC() )
+	{
+		CAI_BaseNPC *pNPC = who->MyNPCPointer();
+
+		if ( pNPC->Weapon_OwnsThisType( "weapon_shotgun" ) )
+		{
+			// Shotgunners are scary at close range
+			if ( IsRangeLessThan( pNPC, hl2mp_bot_shotgunner_range.GetFloat() ) )
+			{
+				return 0.7f;
+			}
+		}
+
+		// TODO: Standardize evaluation of dangerous NPCs?
+		if (pNPC->ClassMatches( "npc_strider" ))
+		{
+			if ( IsRangeLessThan( pNPC, hl2mp_bot_npc_strider_threat_dist.GetFloat() ) && !Weapon_OwnsThisType( "weapon_rpg" ) )
+			{
+				return 0.7f;
+			}
+		}
+		else if (pNPC->ClassMatches( "npc_antlionguard" ))
+		{
+			if ( IsRangeLessThan( pNPC, hl2mp_bot_npc_antlionguard_threat_dist.GetFloat() ) )
+			{
+				return 0.9f;
+			}
+		}
+
+		if (pNPC->ClassMatches( "npc_combinegunship" ) ||
+			pNPC->ClassMatches( "npc_helicopter" ))
+		{
+			//if ( IsRangeLessThan( pNPC, hl2mp_bot_shotgunner_range.GetFloat() ) )
+			{
+				return 0.8f;
+			}
+		}
+
+		if ( !pNPC->GetActiveWeapon() )
+		{
+			return 0.3f;
+		}
+
+		return 0.4f;
+	}
+#endif
+
 	return 0.0f;
 }
 
@@ -2363,6 +2417,24 @@ bool CHL2MPBot::IsEnemy( const CBaseEntity* them ) const
 	if ( them == this )
 		return false;
 
+#ifdef MAPBASE
+	if ( hl2mp_bot_consider_npcs.GetBool() && them->IsNPC() )
+	{
+		if ( them->GetTeamNumber() == TEAM_UNASSIGNED || this->GetTeamNumber() == TEAM_UNASSIGNED )
+		{
+			// Unassigned uses the generic MP player relationship
+			const CAI_BaseNPC *pNPC = static_cast<const CAI_BaseNPC *>(them);
+			return pNPC->m_nDefaultPlayerRelationship == GR_ENEMY;
+		}
+		
+		// Any NPC not on my team is an enemy
+		if ( them->GetTeamNumber() != this->GetTeamNumber() )
+			return true;
+
+		return false;
+	}
+#endif
+
 	if ( !them->IsPlayer() )
 		return false;
 
@@ -2385,11 +2457,50 @@ bool CHL2MPBot::IsEnemy( const CBaseEntity* them ) const
 	}
 	else
 	{
+#ifdef BASIC_HL2MP_COOP
+		// All players are friendly by default in co-op
+		if ( HL2MPRules() && HL2MPRules()->IsCoOp() )
+			return false;
+#endif
+
 		if ( them->GetTeamNumber() == TEAM_UNASSIGNED )
 			return true;
 
 		return false;
 	}
+}
+
+bool CHL2MPBot::IsFriend( const CBaseEntity* them ) const
+{
+#ifdef MAPBASE
+	// Consider NPCs
+	if ( hl2mp_bot_consider_npcs.GetBool() && them->IsNPC() )
+	{
+		if ( them->GetTeamNumber() == TEAM_UNASSIGNED || this->GetTeamNumber() == TEAM_UNASSIGNED )
+		{
+			// Unassigned uses the generic MP player relationship
+			const CAI_BaseNPC *pNPC = static_cast<const CAI_BaseNPC *>(them);
+			return pNPC->m_nDefaultPlayerRelationship == GR_TEAMMATE;
+		}
+	}
+
+	if ( !them->IsPlayer() )
+		return false;
+
+	if ( HL2MPRules() && !HL2MPRules()->IsTeamplay() )
+	{
+#ifdef BASIC_HL2MP_COOP
+		// All players are friendly by default in co-op
+		if ( HL2MPRules()->IsCoOp() )
+			return true;
+#endif
+
+		if ( them->GetTeamNumber() == TEAM_UNASSIGNED )
+			return false;
+	}
+#endif
+
+	return BaseClass::IsFriend( them );
 }
 
 CBaseHL2MPBludgeonWeapon* CHL2MPBot::GetBludgeonWeapon( void )
