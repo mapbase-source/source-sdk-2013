@@ -223,6 +223,8 @@ void CZombie::Spawn( void )
 		}
 	}
 	Assert( nForceKill <= 0 );
+
+	SetLagCompensate( true );
 }
 
 

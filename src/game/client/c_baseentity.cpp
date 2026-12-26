@@ -6101,7 +6101,7 @@ static float AdjustInterpolationAmount( C_BaseEntity *pEntity, float baseInterpo
 		{
 			while ( pEntity )
 			{
-				if ( pEntity->IsNPC() )
+				if ( UTIL_BIsEntityNPC( pEntity ) )
 					return minNPCInterpolation;
 
 				pEntity = pEntity->GetMoveParent();
