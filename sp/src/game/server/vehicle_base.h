@@ -206,6 +206,9 @@ public:
 	virtual void	InputEnterVehicleImmediate( inputdata_t &inputdata );
 	virtual void	InputExitVehicle( inputdata_t &inputdata );
 	virtual void	InputExitVehicleImmediate( inputdata_t &inputdata );
+
+	void	InputEnableHeadlight( inputdata_t& inputdata );
+	void	InputDisableHeadlight( inputdata_t& inputdata );
 #endif
 
 	// Locals
@@ -312,6 +315,13 @@ public:
 	bool IsEnterAnimOn( void ) { return m_bEnterAnimOn; }
 	bool IsExitAnimOn( void ) { return m_bExitAnimOn; }
 	const Vector &GetEyeExitEndpoint( void ) { return m_vecEyeExitEndpoint; }
+
+#ifdef MAPBASE
+	CNetworkVarForDerived( float, m_iHeadlightFovX );
+	CNetworkVarForDerived( float, m_iHeadlightFovY );
+	CNetworkVarForDerived( color32, m_clrHeadlightColor );
+	CNetworkVarForDerived( bool, m_bHeadlightEnabled );
+#endif
 
 protected:
 	// Entering / Exiting

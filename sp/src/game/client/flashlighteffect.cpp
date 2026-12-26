@@ -508,6 +508,23 @@ CHeadlightEffect::~CHeadlightEffect()
 	
 }
 
+#ifdef MAPBASE
+void CHeadlightEffect::SetColor(color32 color)
+{
+	m_clrHeadlightColors = color;
+}
+
+void CHeadlightEffect::SetFovX( float x )
+{
+	m_iHeadlightFovX = x;
+}
+
+void CHeadlightEffect::SetFovY( float y )
+{
+	m_iHeadlightFovY = y;
+}
+#endif
+
 void CHeadlightEffect::UpdateLight( const Vector &vecPos, const Vector &vecDir, const Vector &vecRight, const Vector &vecUp, int nDistance )
 {
 	if ( IsOn() == false )
@@ -526,15 +543,30 @@ void CHeadlightEffect::UpdateLight( const Vector &vecPos, const Vector &vecDir, 
 		
 	state.m_vecLightOrigin = vecPos;
 
+#ifdef MAPBASE
+	state.m_fHorizontalFOVDegrees = m_iHeadlightFovX;
+	state.m_fVerticalFOVDegrees = m_iHeadlightFovY;
+#else
 	state.m_fHorizontalFOVDegrees = 45.0f;
 	state.m_fVerticalFOVDegrees = 30.0f;
+#endif
+
 	state.m_fQuadraticAtten = r_flashlightquadratic.GetFloat();
 	state.m_fLinearAtten = r_flashlightlinear.GetFloat();
 	state.m_fConstantAtten = r_flashlightconstant.GetFloat();
+
+#ifdef MAPBASE
+	state.m_Color[0] = ( float )m_clrHeadlightColors.r / 255.0f;
+	state.m_Color[1] = ( float )m_clrHeadlightColors.g / 255.0f;
+	state.m_Color[2] = ( float )m_clrHeadlightColors.b / 255.0f;
+	state.m_Color[3] = ( float )m_clrHeadlightColors.a / 255.0f;
+#else
 	state.m_Color[0] = 1.0f;
 	state.m_Color[1] = 1.0f;
 	state.m_Color[2] = 1.0f;
 	state.m_Color[3] = r_flashlightambient.GetFloat();
+#endif
+
 	state.m_NearZ = r_flashlightnear.GetFloat();
 	state.m_FarZ = r_flashlightfar.GetFloat();
 	state.m_bEnableShadows = true;

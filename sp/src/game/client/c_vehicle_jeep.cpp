@@ -68,6 +68,11 @@ void C_PropJeep::Simulate( void )
 				return;
 
 			m_pHeadlight->TurnOn();
+#ifdef MAPBASE
+			m_pHeadlight->SetColor( m_clrHeadlightColor );
+			m_pHeadlight->SetFovX( m_iHeadlightFovX );
+			m_pHeadlight->SetFovY( m_iHeadlightFovY );
+#endif
 		}
 
 		QAngle vAngle;
