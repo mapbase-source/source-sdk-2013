@@ -312,6 +312,7 @@ BEGIN_DATADESC( CBasePlayer )
 
 	DEFINE_FIELD( m_nUpdateRate, FIELD_INTEGER ),
 	DEFINE_FIELD( m_fLerpTime, FIELD_FLOAT ),
+	DEFINE_FIELD( m_fNpcLerpTime, FIELD_FLOAT ),
 	DEFINE_FIELD( m_bLagCompensation, FIELD_BOOLEAN ),
 	DEFINE_FIELD( m_bPredictWeapons, FIELD_BOOLEAN ),
 
@@ -773,6 +774,11 @@ CBasePlayer::CBasePlayer( )
 	m_bPendingClientSettings = false;
 	m_nUpdateRate = 20;  // cl_updaterate defualt
 	m_fLerpTime = 0.1f; // cl_interp default
+#ifdef MAPBASE_MP // From SecobMod
+	m_fNpcLerpTime = 0.25f;
+#else
+	m_fNpcLerpTime = 0.f;
+#endif
 	m_bPredictWeapons = true;
 	m_bRequestPredict = true;
 	m_bLagCompensation = false;
@@ -3704,7 +3710,9 @@ void CBasePlayer::ClientSettingsChanged()
 		float flLerpRatio = Q_atof( QUICKGETCVARVALUE("cl_interp_ratio") );
 		if ( flLerpRatio == 0 )
 			flLerpRatio = 1.0f;
-		float flLerpAmount = Q_atof( QUICKGETCVARVALUE("cl_interp") );
+		float flBaseLerpAmount = Q_atof( QUICKGETCVARVALUE("cl_interp") );
+		// cl_interp_npcs cant be smaller than cl_interp
+		float flNpcLerpAmount = Max( Q_atof( QUICKGETCVARVALUE("cl_interp_npcs") ), flBaseLerpAmount );
 
 		static const ConVar *pMin = g_pCVar->FindVar( "sv_client_min_interp_ratio" );
 		static const ConVar *pMax = g_pCVar->FindVar( "sv_client_max_interp_ratio" );
@@ -3718,11 +3726,13 @@ void CBasePlayer::ClientSettingsChanged()
 				flLerpRatio = 1.0f;
 		}
 		// #define FIXME_INTERP_RATIO
-		this->m_fLerpTime = MAX( flLerpAmount, flLerpRatio / this->m_nUpdateRate );
+		this->m_fLerpTime = MAX( flBaseLerpAmount, flLerpRatio / this->m_nUpdateRate );
+		this->m_fNpcLerpTime = MAX( flNpcLerpAmount, flLerpRatio / this->m_nUpdateRate );
 	}
 	else
 	{
 		this->m_fLerpTime = 0.0f;
+		this->m_fNpcLerpTime = 0.0f;
 	}
 
 #if !defined( NO_ENTITY_PREDICTION )

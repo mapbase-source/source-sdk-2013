@@ -144,3 +144,32 @@ float GetClientInterpAmount()
 	}
 }
 
+
+// ------------------------------------------------------------------------------------------ //
+// cl_interp_npcs
+// ------------------------------------------------------------------------------------------ //
+
+class CBoundedCvar_NpcInterp : public ConVar_ServerBounded
+{
+public:
+	CBoundedCvar_NpcInterp( void )
+		: ConVar_ServerBounded( "cl_interp_npcs",
+#ifdef MAPBASE_MP // From SecobMod
+								"0.25",
+#else
+								"0.0",
+#endif
+								FCVAR_USERINFO | FCVAR_NOT_CONNECTED | FCVAR_ARCHIVE,
+								"Interpolate NPC positions starting this many seconds in past (or cl_interp, if greater)",
+								true, 0.f, true, 0.5f
+		)
+	{}
+
+	virtual float GetFloat( void ) const
+	{
+		return Max( GetBaseFloatValue(), cl_interp->GetFloat() );
+	}
+};
+
+static CBoundedCvar_NpcInterp cl_interp_npcs_var;
+ConVar_ServerBounded *cl_interp_npcs = &cl_interp_npcs_var;

@@ -281,37 +281,50 @@ void CLagCompensationManager::StartLagCompensationInternal( CBasePlayer *player,
 	m_isCurrentlyDoingCompensation = true;
 
 	// correct is the amount of time we have to correct game time
-	float correct = 0.0f;
+	float flCorrectBase = 0.f;
+	float flCorrectNpc = 0.f;
 
 	// Get true latency
 	INetChannelInfo *nci = engine->GetPlayerNetInfo( player->entindex() ); 
 	if ( nci )
 	{
 		// add network latency
-		correct+= nci->GetLatency( FLOW_OUTGOING );
+		flCorrectBase = flCorrectNpc += nci->GetLatency( FLOW_OUTGOING );
 	}
 
 	// NOTE:  do these computations in float time, not ticks, to avoid big roundoff error accumulations in the math
 	// add view interpolation latency see C_BaseEntity::GetInterpolationAmount()
-	correct += player->m_fLerpTime;
+	flCorrectBase += player->m_fLerpTime;
+	flCorrectNpc += player->m_fNpcLerpTime;
 	
 	// check bounds [0,sv_maxunlag]
-	correct = clamp( correct, 0.0f, sv_maxunlag.GetFloat() );
+	flCorrectBase = Clamp( flCorrectBase, 0.f, sv_maxunlag.GetFloat() );
+	flCorrectNpc = Clamp( flCorrectNpc, 0.f, sv_maxunlag.GetFloat() );
 
 	// correct tick send by player 
-	float flTargetTime = TICKS_TO_TIME( cmd->tick_count ) - player->m_fLerpTime;
+	float flTargetTimeBase = TICKS_TO_TIME( cmd->tick_count ) - player->m_fLerpTime;
 
 	// calculate difference between tick sent by player and our latency based tick
-	float deltaTime =  correct - ( gpGlobals->curtime - flTargetTime );
-
-	if ( fabs( deltaTime ) > 0.2f )
+	float flDeltaTimeBase = flCorrectBase - ( gpGlobals->curtime - flTargetTimeBase );
+	if ( fabs( flDeltaTimeBase ) > 0.2f )
 	{
 		// difference between cmd time and latency is too big > 200ms, use time correction based on latency
 		// DevMsg("StartLagCompensation: delta too big (%.3f)\n", deltaTime );
-		flTargetTime = gpGlobals->curtime - correct;
+		flTargetTimeBase = gpGlobals->curtime - flCorrectBase;
 	}
 
-	flTargetTime += TICKS_TO_TIME( sv_lagpushticks.GetInt() );
+	flTargetTimeBase += TICKS_TO_TIME( sv_lagpushticks.GetInt() );
+
+	// same as above but for NPCs
+	float flTargetTimeNpc = TICKS_TO_TIME( cmd->tick_count ) - player->m_fNpcLerpTime;
+
+	float flDeltaTimeNpc = flCorrectNpc - ( gpGlobals->curtime - flTargetTimeNpc );
+	if ( fabs( flDeltaTimeNpc ) > 0.2f )
+	{
+		flTargetTimeNpc = gpGlobals->curtime - flCorrectNpc;
+	}
+
+	flTargetTimeNpc += TICKS_TO_TIME( sv_lagpushticks.GetInt() );
 
 	m_lagCompensationType = lagCompensationType;
 	m_weaponPos = weaponPos;
@@ -343,7 +356,7 @@ void CLagCompensationManager::StartLagCompensationInternal( CBasePlayer *player,
 			continue;
 
 		// Move entity back in time and remember that fact
-		ld->m_bRestoreEntity = BacktrackEntity( pEntity, flTargetTime, &ld->m_LagRecords, &ld->m_RestoreData, &ld->m_ChangeData, true );
+		ld->m_bRestoreEntity = BacktrackEntity( pEntity, pEntity->IsNPC() ? flTargetTimeNpc : flTargetTimeBase, &ld->m_LagRecords, &ld->m_RestoreData, &ld->m_ChangeData, true );
 	}
 }
 
