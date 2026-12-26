@@ -63,9 +63,6 @@ public:
 	float GetAirtimeSec() const;
 	float GetAirtimeDistance() const;
 
-	void StartLagCompensation( CBasePlayer *player, CUserCmd *cmd );
-	void FinishLagCompensation( CBasePlayer *player );
-
 private:
 	friend class CBallPlayerToucher;
 	void OnTouch( CBaseEntity *pOther );
@@ -75,7 +72,6 @@ private:
 	void BlockDamage( CTFPlayer *pPlayer, const Vector& ballvel );
 	bool BIgnorePlayer( CTFPlayer *pPlayer );
 	void OnCollision();
-	void UpdateLagCompensationHistory();
 	void SetThrower( CTFPlayer *pPlayer );
 	void OnBecomeNotCarried();
 	void SetIdleRespawnTime();

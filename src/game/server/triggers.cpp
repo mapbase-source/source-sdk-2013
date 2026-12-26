@@ -30,10 +30,10 @@
 #include "RagdollBoogie.h"
 #include "EntityParticleTrail.h"
 #include "in_buttons.h"
+#include "ilagcompensationmanager.h"
 #include "ai_behavior_follow.h"
 #include "ai_behavior_lead.h"
 #include "gameinterface.h"
-#include "ilagcompensationmanager.h"
 
 #ifdef HL2_DLL
 #include "hl2_player.h"

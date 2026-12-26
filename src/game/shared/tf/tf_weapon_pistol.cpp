@@ -123,7 +123,7 @@ void CTFPistol_ScoutPrimary::Push( void )
 		return;
 
 #ifdef GAME_DLL
-	lagcompensation->StartLagCompensation( pOwner, pOwner->GetCurrentCommand() );
+	lagcompensation->StartLagCompensation( pOwner, LAG_COMPENSATE_HITBOXES );
 
 	CUtlVector< CTFPlayer* > enemyVector;
 	CollectPlayers( &enemyVector, GetEnemyTeam( pOwner->GetTeamNumber() ), COLLECT_ONLY_LIVING_PLAYERS );

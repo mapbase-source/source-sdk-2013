@@ -494,7 +494,7 @@ void CTFRobotArm::Smack( void )
 		return;
 
 #if !defined (CLIENT_DLL)
-	lagcompensation->StartLagCompensation( pPlayer, pPlayer->GetCurrentCommand() );
+	lagcompensation->StartLagCompensation( pPlayer, LAG_COMPENSATE_HITBOXES );
 #endif
 
 	trace_t trace;

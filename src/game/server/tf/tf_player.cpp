@@ -20106,25 +20106,25 @@ extern ConVar friendlyfire;
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-bool CTFPlayer::WantsLagCompensationOnEntity( const CBasePlayer *pPlayer, const CUserCmd *pCmd, const CBitVec<MAX_EDICTS> *pEntityTransmitBits ) const
+bool CTFPlayer::WantsLagCompensationOnEntity( const CBaseEntity* entity, const CUserCmd *pCmd, const CBitVec<MAX_EDICTS> *pEntityTransmitBits ) const
 {
-	bool bIsMedic = false;
-	bool bIsMeleeingTeamMate = false;
-
-	if ( !friendlyfire.GetBool() )
+	if ( entity->IsPlayer() )
 	{
-		//Do Lag comp on medics trying to heal team mates.
+		bool bIsMedic = false;
+		bool bIsTeamMate = false;
+
+		// Do Lag comp on medics trying to heal team mates.
 		if ( IsPlayerClass( TF_CLASS_MEDIC ) == true )
 		{
 			bIsMedic = true;
 
-			if ( pPlayer->GetTeamNumber() == GetTeamNumber()  )
+			if ( entity->GetTeamNumber() == GetTeamNumber() )
 			{
-				CWeaponMedigun *pWeapon = dynamic_cast <CWeaponMedigun*>( GetActiveWeapon() );
+				CWeaponMedigun* pWeapon = dynamic_cast<CWeaponMedigun*>(GetActiveWeapon());
 
 				if ( pWeapon && pWeapon->GetHealTarget() )
 				{
-					if ( pWeapon->GetHealTarget() == pPlayer )
+					if ( pWeapon->GetHealTarget() == entity )
 						return true;
 					else
 						return false;
@@ -20132,54 +20132,45 @@ bool CTFPlayer::WantsLagCompensationOnEntity( const CBasePlayer *pPlayer, const 
 			}
 		}
 
-		if ( pPlayer->GetTeamNumber() == GetTeamNumber() )
+		if ( entity->GetTeamNumber() == GetTeamNumber() )
 		{
-			// Josh: Lag compensate melee attacks on teammates. Helps with weapons like the Solider's whip, etc.
-			CTFWeaponBaseMelee *pWeapon = dynamic_cast< CTFWeaponBaseMelee * >( GetActiveWeapon() );
-			if ( pWeapon )
-			{
-				bIsMeleeingTeamMate = true;
-			}
-			else
-			{
-				// Josh: Don't do any lag compensation on team-mates if we aren't a medic and not using melee.
-				if ( bIsMedic == false )
-					return false;
-			}
+			bIsTeamMate = true;
 		}
-	}
 
-	const Vector& vMyOrigin = GetAbsOrigin();
-	const Vector& vHisOrigin = pPlayer->GetAbsOrigin();
-	
-	// If this entity hasn't been transmitted to us and acked, then don't bother lag compensating it.
-	if ( pEntityTransmitBits && !pEntityTransmitBits->Get( pPlayer->entindex() ) )
-		return false;
+		const Vector& vMyOrigin = GetAbsOrigin();
+		const Vector& vHisOrigin = entity->GetAbsOrigin();
 
-	// get max distance player could have moved within max lag compensation time, 
-	// multiply by 1.5 to to avoid "dead zones"  (sqrt(2) would be the exact value)
-	float maxDistance = 1.5 * pPlayer->MaxSpeed() * sv_maxunlag.GetFloat();
-
-	// If the player is within this distance, lag compensate them in case they're running past us.
-	if ( vHisOrigin.DistTo( vMyOrigin ) < maxDistance )
-		return true;
-
-	// Josh: Don't do cone check when melee-ing team mates, as we could be inside them.
-	if ( !bIsMeleeingTeamMate )
-	{
-		// If their origin is not within a 45 degree cone in front of us, no need to lag compensate.
-		Vector vForward;
-		AngleVectors( pCmd->viewangles, &vForward );
-
-		Vector vDiff = vHisOrigin - vMyOrigin;
-		VectorNormalize( vDiff );
-
-		float flCosAngle = 0.707107f;	// 45 degree angle
-		if ( vForward.Dot( vDiff ) < flCosAngle )
+		// If this entity hasn't been transmitted to us and acked, then don't bother lag compensating it.
+		if ( pEntityTransmitBits && !pEntityTransmitBits->Get( entity->entindex() ) )
 			return false;
+
+		// get max distance player could have moved within max lag compensation time, 
+		// multiply by 1.5 to to avoid "dead zones"  (sqrt(2) would be the exact value)
+		float entityMaxSpeed = ToBasePlayer( entity ) ? ToBasePlayer( entity )->MaxSpeed() : 300.0f;
+		float maxDistance = 1.5 * entityMaxSpeed * sv_maxunlag.GetFloat();
+
+		// If the player is within this distance, lag compensate them in case they're running past us.
+		if ( vHisOrigin.DistTo( vMyOrigin ) < maxDistance )
+			return true;
+
+		if ( !bIsTeamMate )
+		{
+			// If their origin is not within a 45 degree cone in front of us, no need to lag compensate.
+			Vector vForward;
+			AngleVectors( pCmd->viewangles, &vForward );
+
+			Vector vDiff = vHisOrigin - vMyOrigin;
+			VectorNormalize( vDiff );
+
+			float flCosAngle = 0.707107f;	// 45 degree angle
+			if ( vForward.Dot( vDiff ) < flCosAngle )
+				return false;
+		}
+
+		return true;
 	}
 
-	return true;
+	return BaseClass::WantsLagCompensationOnEntity( entity, pCmd, pEntityTransmitBits );
 }
 
 //-----------------------------------------------------------------------------

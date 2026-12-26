@@ -1772,7 +1772,7 @@ void CWeaponMedigun::PrimaryAttack( void )
 
 #if !defined (CLIENT_DLL)
 	if ( tf_medigun_lagcomp.GetBool() )
-		lagcompensation->StartLagCompensation( pOwner, pOwner->GetCurrentCommand() );
+		lagcompensation->StartLagCompensation( pOwner, LAG_COMPENSATE_HITBOXES );
 #endif
 
 	if ( FindAndHealTargets() )

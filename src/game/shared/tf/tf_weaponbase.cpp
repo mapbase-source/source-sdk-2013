@@ -5913,7 +5913,7 @@ bool CTFWeaponBase::DeflectProjectiles()
 	if ( pOwner->GetWaterLevel() == WL_Eyes )
 		return false;
 
-	lagcompensation->StartLagCompensation( pOwner, pOwner->GetCurrentCommand() );
+	lagcompensation->StartLagCompensation( pOwner, LAG_COMPENSATE_HITBOXES );
 
 	Vector vecEye = pOwner->EyePosition();
 	Vector vecForward, vecRight, vecUp;

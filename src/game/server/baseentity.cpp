@@ -63,6 +63,7 @@
 #include "tier1/utlstring.h"
 #include "utlhashtable.h"
 #include "vscript_server.h"
+#include "ilagcompensationmanager.h"
 #ifdef MAPBASE
 #include "mapbase/matchers.h"
 #include "mapbase/datadesc_mod.h"
@@ -2518,6 +2519,8 @@ BEGIN_DATADESC_NO_BASE( CBaseEntity )
 	//DEFINE_FIELD( m_DamageModifiers, FIELD_?? ), // can't save?
 	// DEFINE_FIELD( m_fDataObjectTypes, FIELD_INTEGER ),
 
+	DEFINE_KEYFIELD( m_bLagCompensate, FIELD_BOOLEAN, "LagCompensate" ),
+
 #ifdef TF_DLL
 	DEFINE_ARRAY( m_nModelIndexOverrides, FIELD_INTEGER, MAX_VISION_MODES ),
 #endif
@@ -2951,6 +2954,12 @@ void CBaseEntity::UpdateOnRemove( void )
 
 	// Virtual call to shut down any looping sounds.
 	StopLoopingSounds();
+
+	// Remove from lag compensation 'extra' list
+	if ( ShouldLagCompensate() )
+	{
+		lagcompensation->RemoveAdditionalEntity( this );
+	}
 
 	// Notifies entity listeners, etc
 	gEntList.NotifyRemoveEntity( GetRefEHandle() );
@@ -4550,6 +4559,10 @@ void CBaseEntity::Spawn( void )
 {
 }
 
+// Post KeyValues/Map data parsing hook
+void CBaseEntity::OnParseMapDataFinished()
+{
+}
 
 CBaseEntity* CBaseEntity::Instance( const CBaseHandle &hEnt )
 {
@@ -10754,6 +10767,28 @@ bool CBaseEntity::DoesHavePlayerChild()
 	return IsEFlagSet( EFL_HAS_PLAYER_CHILD );
 }
 
+//------------------------------------------------------------------------------
+bool CBaseEntity::ShouldLagCompensate() const
+{
+	return m_bLagCompensate;
+}
+
+void CBaseEntity::SetLagCompensate( bool bCompensate )
+{
+	m_bLagCompensate = bCompensate;
+}
+
+void CBaseEntity::UpdateLagCompensate()
+{
+	if ( ShouldLagCompensate() )
+	{
+		lagcompensation->AddAdditionalEntity( this );
+	}
+	else
+	{
+		lagcompensation->RemoveAdditionalEntity( this );
+	}
+}
 
 //------------------------------------------------------------------------------
 void CBaseEntity::IncrementInterpolationFrame()

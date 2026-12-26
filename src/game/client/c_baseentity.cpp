@@ -6714,6 +6714,10 @@ HSCRIPT C_BaseEntity::GetScriptInstance()
 	return m_hScriptInstance;
 }
 
+void C_BaseEntity::OnParseMapDataFinished()
+{
+}
+
 #ifdef MAPBASE_VSCRIPT
 //-----------------------------------------------------------------------------
 // Using my edict, cook up a unique VScript scope that's private to me, and

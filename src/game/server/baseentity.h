@@ -98,6 +98,7 @@ class CTeam;
 class Vector;
 struct gamevcollisionevent_t;
 class CBaseAnimating;
+class CBaseAnimatingOverlay;
 class CBasePlayer;
 class IServerVehicle;
 struct solid_t;
@@ -613,6 +614,7 @@ public:
 	virtual void PostConstructor( const char *szClassname );
 	virtual void PostClientActive( void );
 	virtual void ParseMapData( CEntityMapData *mapData );
+	virtual void OnParseMapDataFinished();
 	virtual bool KeyValue( const char *szKeyName, const char *szValue );
 	virtual bool KeyValue( const char *szKeyName, float flValue );
 	virtual bool KeyValue( const char *szKeyName, const Vector &vecValue );
@@ -1099,6 +1101,7 @@ public:
 
 	// Returns a CBaseAnimating if the entity is derived from CBaseAnimating.
 	virtual CBaseAnimating*	GetBaseAnimating() { return 0; }
+	virtual CBaseAnimatingOverlay *	GetBaseAnimatingOverlay() { return NULL; }
 
 	virtual IResponseSystem *GetResponseSystem();
 	virtual void	DispatchResponse( const char *conceptName );
@@ -2253,7 +2256,11 @@ public:
 	static int						PrecacheModel( const char *name, bool bPreload = true ); 
 	static bool						PrecacheSound( const char *name );
 	static void						PrefetchSound( const char *name );
-	void							Remove( ); // UTIL_Remove( this );
+	void							Remove(); // UTIL_Remove( this );
+
+	virtual bool					ShouldLagCompensate() const;
+	virtual void					SetLagCompensate( bool bCompensate );
+	virtual void					UpdateLagCompensate();
 
 private:
 
@@ -2272,6 +2279,8 @@ private:
 	friend void UnlinkAllChildren( CBaseEntity *pParent );
 	friend void UnlinkFromParent( CBaseEntity *pRemove );
 	friend void TransferChildren( CBaseEntity *pOldParent, CBaseEntity *pNewParent );
+
+	bool m_bLagCompensate; // Special flag for certain l4d2 props to use
 
 	bool m_bForcePurgeFixedupStrings; // For template entites so we don't leak strings.
 	

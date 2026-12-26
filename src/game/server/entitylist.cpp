@@ -17,6 +17,7 @@
 #include "ai_initutils.h"
 #include "globalstate.h"
 #include "datacache/imdlcache.h"
+#include "ilagcompensationmanager.h"
 
 #ifdef HL2_DLL
 #include "npc_playercompanion.h"
