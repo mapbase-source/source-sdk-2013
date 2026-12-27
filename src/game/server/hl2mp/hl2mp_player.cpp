@@ -794,13 +794,33 @@ void CHL2MP_Player::NoteWeaponFired( void )
 }
 
 extern ConVar sv_maxunlag;
+#ifdef MAPBASE
+extern ConVar sv_unlag_use;
+#endif
 
 bool CHL2MP_Player::WantsLagCompensationOnEntity( const CBaseEntity* entity, const CUserCmd *pCmd, const CBitVec<MAX_EDICTS> *pEntityTransmitBits ) const
 {
 	// No need to lag compensate at all if we're not attacking in this command and
 	// we haven't attacked recently.
 	if ( !( pCmd->buttons & IN_ATTACK ) && (pCmd->command_number - m_iLastWeaponFireUsercmd > 5) )
+	{
+#ifdef MAPBASE
+		// See if we should lag compensate +USE if we're not attacking
+		if ( m_afButtonPressed & IN_USE && sv_unlag_use.GetBool() )
+		{
+			if ( !(const_cast<CBaseEntity*>(entity)->ObjectCaps() & FCAP_IMPULSE_USE) )
+				return false;
+
+			// Only consider ents within 2x the radius
+			if ( GetAbsOrigin().DistTo( entity->GetAbsOrigin() ) > (PLAYER_USE_RADIUS * 2.0f) )
+				return false;
+
+			return BaseClass::WantsLagCompensationOnEntity( entity, pCmd, pEntityTransmitBits );
+		}
+#endif
+
 		return false;
+	}
 
 #ifdef MAPBASE
 	if ( entity->IsNPC() )
