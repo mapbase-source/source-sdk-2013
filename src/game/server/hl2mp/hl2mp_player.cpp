@@ -23,6 +23,7 @@
 #include "ammodef.h"
 #include "NextBot.h"
 #ifdef MAPBASE
+#include "ai_basenpc.h"
 #include "bot/hl2mp_bot_manager.h"
 #include "mapbase/protagonist_system.h"
 #endif
@@ -800,6 +801,17 @@ bool CHL2MP_Player::WantsLagCompensationOnEntity( const CBaseEntity* entity, con
 	// we haven't attacked recently.
 	if ( !( pCmd->buttons & IN_ATTACK ) && (pCmd->command_number - m_iLastWeaponFireUsercmd > 5) )
 		return false;
+
+#ifdef MAPBASE
+	if ( entity->IsNPC() )
+	{
+		// Don't want to lag compensate allies unless friendly fire is on
+		// (not a lot of room for const correctness here, sadly...)
+		CAI_BaseNPC *pNPC = const_cast<CBaseEntity*>(entity)->MyNPCPointer();
+		if ( pNPC->IsPlayerAlly( const_cast<CHL2MP_Player*>(this) ) && !pNPC->FriendlyFireEnabled() )
+			return false;
+	}
+#endif
 
 	return BaseClass::WantsLagCompensationOnEntity( entity, pCmd, pEntityTransmitBits );
 }

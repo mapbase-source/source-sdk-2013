@@ -351,6 +351,11 @@ public:
 	void	StriderBusterDetached( CBaseEntity *pAttached );
 #endif // HL2_EPISODIC
 
+#ifdef MAPBASE_MP
+	// Striders are huge and typically attacked using projectiles, not hitscan
+	bool	IsAutoLagCompensateCandidate() { return false; }
+#endif
+
 public:
 
 	//---------------------------------
