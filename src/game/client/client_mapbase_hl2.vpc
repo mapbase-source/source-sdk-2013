@@ -8,6 +8,10 @@ $Project
 {
 	$Folder	"Source Files"
 	{
+		// It'd be great if we could selectively exclude this, but this VPC is included before
+		// the file is added by mod VPCs.
+		//-$File	"$SRCDIR\game\shared\weapon_parse_default.cpp"
+		
 		$Folder	"Mapbase"
 		{
 			$File	"$SRCDIR\game\shared\mapbase\mapbase_playeranimstate.cpp"
@@ -21,6 +25,9 @@ $Project
 		
 		$Folder "HL2 DLL"
 		{
+			$File	"$SRCDIR\game\shared\hl2\hl2_weapon_parse.cpp"
+			$File	"$SRCDIR\game\shared\hl2\hl2_weapon_parse.h"
+			
 			// Original stunstick files are conditional'd out in the HL2 VPCs
 			$File	"$SRCDIR\game\shared\hl2mp\weapon_stunstick.cpp"
 			$File	"$SRCDIR\game\shared\hl2mp\weapon_stunstick.h"

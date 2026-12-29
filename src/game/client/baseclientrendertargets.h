@@ -51,6 +51,10 @@ protected:
 	// Used for monitors
 	CTextureReference		m_CameraTexture;
 
+#ifdef MAPBASE
+	CUtlVector<CTextureReference>	m_CameraTextures;
+#endif
+
 	// Used for the HUD in stereo and head tracking mode
 	CTextureReference		m_UITexture;
 
@@ -61,6 +65,9 @@ protected:
 	ITexture* CreateWaterReflectionTexture( IMaterialSystem* pMaterialSystem, int iSize = 1024 );
 	ITexture* CreateWaterRefractionTexture( IMaterialSystem* pMaterialSystem, int iSize = 1024 );
 	ITexture* CreateCameraTexture( IMaterialSystem* pMaterialSystem, int iSize = 256 );
+#ifdef MAPBASE
+	ITexture *CreateCustomCameraTexture( IMaterialSystem *pMaterialSystem, const char *pszTextureName, int iSize = 256 );
+#endif
 	ITexture *CreateViewmodelTexture( IMaterialSystem *pMaterialSystem );
 
 };

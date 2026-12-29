@@ -36,7 +36,7 @@ $Configuration "Debug"
 
 		// Mapbase base definitions
 		$PreprocessorDefinitions		"$BASE;MAPBASE"		[$MAPBASE]
-		$PreprocessorDefinitions		"$BASE;MAPBASE_MP"	[$MAPBASE&&($HL2MP||$TF)]
+		$PreprocessorDefinitions		"$BASE;MAPBASE_MP"	[$MAPBASE&&($MOD_HL2MP||$MOD_TF)]
 	}
 }
 
@@ -51,6 +51,6 @@ $Configuration "Release"
 
 		// Mapbase base definitions
 		$PreprocessorDefinitions		"$BASE;MAPBASE"		[$MAPBASE]
-		$PreprocessorDefinitions		"$BASE;MAPBASE_MP"	[$MAPBASE&&($HL2MP||$TF)]
+		$PreprocessorDefinitions		"$BASE;MAPBASE_MP"	[$MAPBASE&&($MOD_HL2MP||$MOD_TF)]
 	}
 }

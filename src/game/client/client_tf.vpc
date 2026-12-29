@@ -8,6 +8,8 @@ $Macro SRCDIR		"..\.."
 $Macro GAMENAME 	"tf" [!$SOURCESDK]
 $Macro GAMENAME 	"mod_tf" [$SOURCESDK]
 
+$Conditional "MOD_TF" 1	// Add this to your mod's VPC if it's a mod of TF2
+
 // This code currently only builds on Windows (itemtest_lib and dependencies)
 $Conditional WORKSHOP_IMPORT_ENABLE	1 [$WINDOWS && !$SOURCESDK]
 
