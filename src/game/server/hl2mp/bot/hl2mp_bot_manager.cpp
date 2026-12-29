@@ -322,6 +322,12 @@ void CHL2MPBotManager::MaintainBotQuota()
 				iTeam = pRebels->GetNumPlayers() < pCombine->GetNumPlayers() ? TEAM_REBELS : TEAM_COMBINE;
 			}
 
+#ifdef MAPBASE
+			// This can happen outside of teamplay with TEAM_UNASSIGNED
+			if ( pBot->GetTeamNumber() == iTeam )
+				return;
+#endif
+
 			const char* pszModel = "";
 			if ( iTeam == TEAM_UNASSIGNED )
 			{
