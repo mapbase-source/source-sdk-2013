@@ -46,6 +46,7 @@
 #endif
 
 #include "vscript_singletons.h"
+#include "vscript_singletons.nut"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -6023,6 +6024,10 @@ void RegisterScriptSingletons()
 	ScriptRegisterFunction( g_pScriptVM, FireGameEvent, "Fire a game event." );
 #ifndef CLIENT_DLL
 	ScriptRegisterFunction( g_pScriptVM, FireGameEventLocal, "Fire a game event without broadcasting to the client." );
+#endif
+
+#ifdef GAME_DLL
+	g_pScriptVM->Run( g_Script_singletons_init );
 #endif
 
 	g_pScriptVM->RegisterInstance( &g_ScriptNetPropManager, "NetProps" );
