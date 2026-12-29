@@ -196,12 +196,14 @@ private:
 
 	struct EntityLagData
 	{
-		EntityLagData() : m_bRestoreEntity( false )
+		EntityLagData() : m_bRestoreEntity( false ), m_flNextDebugDrawTime( 0.0f )
 		{
 		}
 
 		// True if lag compensation altered entity data
 		bool			m_bRestoreEntity;			   
+		// the game crashes if we draw too many debug frames
+		float			m_flNextDebugDrawTime;
 		// keep a list of lag records for each player
 		LagRecordList	m_LagRecords;				   
 

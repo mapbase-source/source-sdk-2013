@@ -348,6 +348,16 @@ void CLagCompensationManager::StartLagCompensationInternal( CBasePlayer *player,
 
 		// Move entity back in time and remember that fact
 		ld->m_bRestoreEntity = BacktrackEntity( pEntity, UTIL_BIsEntityNPC( pEntity ) ? flTargetTimeNpc : flTargetTimeBase, &ld->m_LagRecords, &ld->m_RestoreData, &ld->m_ChangeData, true );
+
+		if ( ld->m_bRestoreEntity && sv_showlagcompensation.GetInt() > 0 && pEntity->GetBaseAnimating() &&
+			( gpGlobals->curtime >= ld->m_flNextDebugDrawTime || sv_showlagcompensation.GetInt() != 1 ) )
+		{
+			float flDuration = sv_showlagcompensation_duration.GetFloat();
+			pEntity->GetBaseAnimating()->DrawServerHitboxes( flDuration, true );
+	
+			// one set of hitboxes per entity on screen at a time
+			ld->m_flNextDebugDrawTime = gpGlobals->curtime + flDuration;
+		}
 	}
 }
 
@@ -703,12 +713,6 @@ bool CLagCompensationManager::BacktrackEntity( CBaseEntity *entity, float flTarg
 	m_bNeedToRestore = true;  // we changed at least one entity
 	restore->m_fFlags = flags; // we need to restore these flags
 	change->m_fFlags = flags; // we have changed these flags
-
-	if ( sv_showlagcompensation.GetInt() == 1 && entity->GetBaseAnimating() )
-	{
-		float flDuration = sv_showlagcompensation_duration.GetFloat();
-		entity->GetBaseAnimating()->DrawServerHitboxes( flDuration, true );
-	}
 
 	return true; // Yes, this thing has been backtracked
 }
