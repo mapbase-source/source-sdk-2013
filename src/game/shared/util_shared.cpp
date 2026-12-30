@@ -1786,3 +1786,12 @@ const char *GetCleanMapName( const char *pszUnCleanMapName, char (&pszTmp)[256])
 
 	return pszUnCleanMapName;
 }
+
+bool UTIL_BIsEntityNPC( CBaseEntity *pEntity )
+{
+#ifdef NEXT_BOT
+	return pEntity->IsNPC() || ( !pEntity->IsPlayer() && pEntity->IsNextBot() );
+#else
+	return pEntity->IsNPC();
+#endif //NEXT_BOT
+}

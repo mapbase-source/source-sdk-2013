@@ -727,4 +727,8 @@ inline bool	MapHasPrefix( const char *pszUnCleanMapName, const char *prefix )
 
 	return StringHasPrefix( pszCleanMapName, prefix );
 }
+
+// Is this particular entity an HL2 NPC or non-player NextBot.
+bool UTIL_BIsEntityNPC( CBaseEntity *pEntity );
+
 #endif // UTIL_SHARED_H

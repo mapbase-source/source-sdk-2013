@@ -59,6 +59,7 @@
 #include "triggers.h"
 #include "mapbase/variant_tools.h"
 #include "mapbase/protagonist_system.h"
+#include "ilagcompensationmanager.h"
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -121,6 +122,10 @@ ConVar player_autoswitch_enabled( "player_autoswitch_enabled", "1", FCVAR_NONE, 
 #ifdef SP_ANIM_STATE
 ConVar hl2_use_sp_animstate( "hl2_use_sp_animstate", "1", FCVAR_NONE, "Allows SP HL2 players to use HL2:DM animations for custom player models. (changes may not apply until model is reloaded)" );
 ConVar player_process_scene_events( "player_process_scene_events", "1", FCVAR_NONE, "Allows players to process scene events." );
+#endif
+
+#ifdef MAPBASE_MP
+ConVar sv_unlag_use( "sv_unlag_use", "1", FCVAR_NONE, "Whether to use lag compensation for +USE interaction" );
 #endif
 
 #endif
@@ -3653,7 +3658,17 @@ void CHL2_Player::PlayerUse ( void )
 		return;
 	}
 
+#ifdef MAPBASE_MP
+	if ( sv_unlag_use.GetBool() )
+		lagcompensation->StartLagCompensation( this, LAG_COMPENSATE_BOUNDS );
+#endif
+
 	CBaseEntity *pUseEntity = FindUseEntity();
+
+#ifdef MAPBASE_MP
+	if ( sv_unlag_use.GetBool() )
+		lagcompensation->FinishLagCompensation( this );
+#endif
 
 	bool usedSomething = false;
 

@@ -50,6 +50,8 @@ void CHalloweenBaseBoss::Spawn( void )
 
 	// status
 	CTF_GameStats.Event_HalloweenBossEvent( GetBossType(), GetLevel(), HALLOWEEN_EVENT_BOSS_SPAWN, playerVector.Count(), 0.0f );
+
+	SetLagCompensate( true );
 }
 
 

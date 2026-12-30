@@ -22,6 +22,7 @@
 #include "inetchannelinfo.h"
 #include "tf_gamestats.h"
 #include "tf_team.h"
+#include "ilagcompensationmanager.h"
 
 #include "tier0/memdbgon.h"
 
@@ -390,6 +391,8 @@ void CPasstimeBall::Spawn()
 	m_flLastCollisionTime = gpGlobals->curtime;
 	m_flAirtimeDistance = 0;
 	m_eState = STATE_OUT_OF_PLAY;
+
+	SetLagCompensate( true );
 }
 
 //-----------------------------------------------------------------------------
@@ -812,7 +815,6 @@ bool CPasstimeBall::BShouldPanicRespawn() const
 //-----------------------------------------------------------------------------
 void CPasstimeBall::DefaultThink()
 {
-	UpdateLagCompensationHistory();
 
 	if( IsMarkedForDeletion() || !g_pPasstimeLogic )
 	{
@@ -876,180 +878,6 @@ void CPasstimeBall::DefaultThink()
 
 //-----------------------------------------------------------------------------
 extern ConVar sv_maxunlag;
-void CPasstimeBall::UpdateLagCompensationHistory()
-{
-	// adapted from CLagCompensationManager::FrameUpdatePostEntityThink
-
-	Assert( m_lagCompensationHistory.Count() < 1000 ); // insanity check
-	m_flLagCompensationTeleportDistanceSqr = 64*64;
-	
-	// remove tail records that are too old
-	intp tailIndex = m_lagCompensationHistory.Tail();
-	int flDeadtime = gpGlobals->curtime - sv_maxunlag.GetFloat();
-	while ( m_lagCompensationHistory.IsValidIndex( tailIndex ) )
-	{
-		LagRecord &tail = m_lagCompensationHistory.Element( tailIndex );
-
-		// if tail is within limits, stop
-		if ( tail.flSimulationTime >= flDeadtime )
-			break;
-			
-		// remove tail, get new tail
-		m_lagCompensationHistory.Remove( tailIndex );
-		tailIndex = m_lagCompensationHistory.Tail();
-	}
-
-	// check if head has same simulation time
-	if ( m_lagCompensationHistory.Count() > 0 )
-	{
-		LagRecord &head = m_lagCompensationHistory.Element( m_lagCompensationHistory.Head() );
-
-		// check if player changed simulation time since last time updated
-		if ( head.flSimulationTime >= GetSimulationTime() )
-			return; // don't add new entry for same or older time
-	}
-
-	// add new record to player track
-	LagRecord &record = m_lagCompensationHistory.Element( m_lagCompensationHistory.AddToHead() );
-	record.flSimulationTime = GetSimulationTime();
-	record.vecOrigin = GetAbsOrigin();
-}
-
-//-----------------------------------------------------------------------------
-void CPasstimeBall::StartLagCompensation( CBasePlayer *player, CUserCmd *cmd )
-{
-	m_bLagCompensationNeedsRestore = false; // set to true if it actually backtracks
-	if ( m_lagCompensationHistory.Count() <= 0 )
-		return;
-
-	// adapted from CLagCompensationManager::StartLagCompensation
-
-	int targettick = cmd->tick_count;
-	{
-		// correct is the amout of time we have to correct game time
-		float correct = 0.0f;
-
-		INetChannelInfo *nci = engine->GetPlayerNetInfo( player->entindex() ); 
-
-		if ( nci )
-		{
-			// add network latency
-			correct+= nci->GetLatency( FLOW_OUTGOING );
-		}
-
-		// calc number of view interpolation ticks - 1
-		int lerpTicks = TIME_TO_TICKS( player->m_fLerpTime );
-
-		// add view interpolation latency see C_BaseEntity::GetInterpolationAmount()
-		correct += TICKS_TO_TIME( lerpTicks );
-	
-		// check bouns [0,sv_maxunlag]
-		correct = clamp( correct, 0.0f, sv_maxunlag.GetFloat() );
-
-		// correct tick send by player 
-		targettick = cmd->tick_count - lerpTicks;
-
-		// calc difference between tick send by player and our latency based tick
-		float deltaTime =  correct - TICKS_TO_TIME(gpGlobals->tickcount - targettick);
-
-		if ( fabs( deltaTime ) > 0.2f )
-		{
-			// difference between cmd time and latency is too big > 200ms, use time correction based on latency
-			// DevMsg("StartLagCompensation: delta too big (%.3f)\n", deltaTime );
-			targettick = gpGlobals->tickcount - TIME_TO_TICKS( correct );
-		}
-	}
-
-	// copied from BacktrackPlayer
-	Vector org;
-	float flTargetTime = TICKS_TO_TIME( targettick );
-	{
-		intp curr = m_lagCompensationHistory.Head();
-		LagRecord *prevRecord = 0;
-		LagRecord *record = 0;
-		Vector prevOrg = GetAbsOrigin();
-
-		// Walk context looking for any invalidating pEvent
-		while( m_lagCompensationHistory.IsValidIndex(curr) )
-		{
-			// remember last record
-			prevRecord = record;
-
-			// get next record
-			record = &m_lagCompensationHistory.Element( curr );
-
-			Vector delta = record->vecOrigin - prevOrg;
-			if ( delta.Length2DSqr() > m_flLagCompensationTeleportDistanceSqr )
-			{
-				// lost track, too much difference
-				return; 
-			}
-
-			// did we find a context smaller than target time ?
-			if ( record->flSimulationTime <= flTargetTime )
-				break; // hurra, stop
-
-			prevOrg = record->vecOrigin;
-
-			// go one step back
-			curr = m_lagCompensationHistory.Next( curr );
-		}
-
-		Assert( record );
-		if ( !record )
-		{
-			return; // that should never happen
-		}
-
-
-		float frac = 0.0f;
-		if ( prevRecord && 
-			 (record->flSimulationTime < flTargetTime) &&
-			 (record->flSimulationTime < prevRecord->flSimulationTime) )
-		{
-			// we didn't find the exact time but have a valid previous record
-			// so interpolate between these two records;
-
-			Assert( prevRecord->flSimulationTime > record->flSimulationTime );
-			Assert( flTargetTime < prevRecord->flSimulationTime );
-
-			// calc fraction between both records
-			frac = ( flTargetTime - record->flSimulationTime ) / 
-				( prevRecord->flSimulationTime - record->flSimulationTime );
-
-			Assert( frac > 0 && frac < 1 ); // should never extrapolate
-
-			org	= Lerp( frac, record->vecOrigin, prevRecord->vecOrigin );
-		}
-		else
-		{
-			// we found the exact record or no other record to interpolate with
-			// just copy these values since they are the best we have
-			org	= record->vecOrigin;
-		}
-	}
-
-	Vector orgdiff = GetAbsOrigin() - org;
-	m_lagCompensationRestore.flSimulationTime = GetSimulationTime();
-	m_lagCompensationRestore.vecOrigin = GetAbsOrigin();
-	SetAbsOrigin( org );
-	SetSimulationTime( flTargetTime );
-	m_bLagCompensationNeedsRestore = true;
-}
-
-//-----------------------------------------------------------------------------
-void CPasstimeBall::FinishLagCompensation( CBasePlayer *player )
-{
-	// adapted from CLagCompensationManager::BacktrackPlayer
-
-	if ( !m_bLagCompensationNeedsRestore )
-	{
-		return;
-	}
-
-	SetAbsOrigin( m_lagCompensationRestore.vecOrigin ); // this is probably not correct?
-	SetSimulationTime( m_lagCompensationRestore.flSimulationTime );
-}
 
 //-----------------------------------------------------------------------------
 bool CPasstimeBall::BIgnorePlayer( CTFPlayer *pPlayer )

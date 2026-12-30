@@ -185,6 +185,8 @@ void CTFBaseBoss::Spawn( void )
 
 	SetThink( &CTFBaseBoss::BossThink );
 	SetNextThink( gpGlobals->curtime );
+
+	SetLagCompensate( true );
 }
 
 int CTFBaseBoss::UpdateTransmitState()

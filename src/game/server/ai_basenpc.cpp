@@ -182,6 +182,8 @@ ConVar	ai_debug_fake_sequence_gestures_always_play( "ai_debug_fake_sequence_gest
 
 #ifdef HL2MP
 ConVar	ai_team_autoassign( "ai_team_autoassign", "1", FCVAR_NONE, "Automatically assigns NPCs to DM teams. Intended for use with ai_team_relationships." );
+
+ConVar	ai_lagcomp_auto( "ai_lagcomp_auto", "1", FCVAR_NONE, "Automatically chooses which NPCs to lag compensate." );
 #endif
 #endif
 
@@ -4566,6 +4568,9 @@ void CAI_BaseNPC::PlayerPenetratingVPhysics( void )
 bool CAI_BaseNPC::CheckPVSCondition()
 {
 	bool bInPVS = ( UTIL_FindClientInPVS( edict() ) != NULL ) || (UTIL_ClientPVSIsExpanded() && UTIL_FindClientInVisibilityPVS( edict() ));
+#ifdef MAPBASE_MP
+	bool bWasInPVS = HasCondition( COND_IN_PVS );
+#endif
 
 #ifdef MAPBASE
 	// We can be in a player's PVS if there is an active point_camera nearby (fixes issues with choreo)
@@ -4577,6 +4582,14 @@ bool CAI_BaseNPC::CheckPVSCondition()
 		SetCondition( COND_IN_PVS );
 	else
 		ClearCondition( COND_IN_PVS );
+
+#ifdef MAPBASE_MP
+	if ( bInPVS != bWasInPVS && IsLagCompensateFlagged() )
+	{
+		// Update lag compensation when we enter or leave PVS (and set our condition for it)
+		UpdateLagCompensate();
+	}
+#endif
 
 	return bInPVS;
 }
@@ -8207,6 +8220,15 @@ void CAI_BaseNPC::NPCInit ( void )
 	SetDeathPoseFrame( 0 );
 
 	m_EnemiesSerialNumber = -1;
+
+#if defined(MAPBASE_MP) && defined(HL2MP)
+	if ( ai_lagcomp_auto.GetBool() && !IsLagCompensateFlagged() )
+	{
+		// Enable lag compensation if this NPC wants it
+		if ( IsAutoLagCompensateCandidate() )
+			SetLagCompensate( true );
+	}
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -10803,6 +10825,18 @@ int CAI_BaseNPC::DrawDebugTextOverlays(void)
 			EntityText(text_offset,tempstr,0);
 			text_offset++;
 		}
+
+#ifdef MAPBASE_MP
+		// -----------------
+		// Lag Compensating?
+		// -----------------
+		if ( ShouldLagCompensate() )
+		{
+			Q_snprintf(tempstr,sizeof(tempstr),"LAG COMPENSATING" );
+			EntityText(text_offset,tempstr,0);
+			text_offset++;
+		}
+#endif
 
 		// -----------------
 		// Hint Group?
@@ -15346,7 +15380,52 @@ void CAI_BaseNPC::InputSetNetName( inputdata_t &inputdata )
 		g_HL2MP_PR->ForceNPCUpdate();
 #endif
 }
+
+//-----------------------------------------------------------------------------
+// Purpose: 
+//-----------------------------------------------------------------------------
+bool CAI_BaseNPC::ShouldLagCompensate() const
+{
+	if ( !BaseClass::ShouldLagCompensate() )
+		return false;
+
+	// Not in any player's PVS
+	if ( !const_cast<CAI_BaseNPC*>(this)->HasCondition( COND_IN_PVS ) )
+		return false;
+
+	// Not visible, or marked for deletion
+	if ( GetEffects() & EF_NODRAW || GetEFlags() & EFL_KILLME )
+		return false;
+
+	return true;
+}
+
+#ifdef HL2MP
+//-----------------------------------------------------------------------------
+// Purpose: 
+//-----------------------------------------------------------------------------
+bool CAI_BaseNPC::IsAutoLagCompensateCandidate()
+{
+	// If your mod has an NPC that should lag compensate despite the following conditions, then override this function.
+
+	// If we can't move on our own, then there's most likely nothing to compensate
+	if ( !( CapabilitiesGet() & (bits_CAP_MOVE_GROUND | bits_CAP_MOVE_JUMP | bits_CAP_MOVE_FLY | bits_CAP_MOVE_CLIMB) ) )
+		return false;
+
+	// Not a visible NPC
+	if ( GetEffects() & EF_NODRAW )
+		return false;
+
+	// CLASS_NONE is usually a generic actor or something otherwise not worth lag compensating
+	if ( Classify() == CLASS_NONE )
+		return false;
+
+	return true;
+}
 #endif
+
+#endif
+
 #endif
 
 //-----------------------------------------------------------------------------

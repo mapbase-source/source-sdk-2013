@@ -80,6 +80,12 @@ public:
 	void	MantainBoneFollowerCollisionGroups( int CollisionGroup );
 	virtual void SetPlayerAvoidState( void );
 
+#ifdef MAPBASE_MP
+	// Players don't fight d0g and d0g doesn't fight players, at least not by default
+	// (if your mod changes that, then you could still use SetLagCompensate directly)
+	bool	IsAutoLagCompensateCandidate() { return false; }
+#endif
+
 protected:
 	enum
 	{

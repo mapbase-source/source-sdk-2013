@@ -86,11 +86,6 @@ void cc_cl_interp_all_changed( IConVar *pConVar, const char *pOldString, float f
 
 
 static ConVar  cl_extrapolate( "cl_extrapolate", "1", FCVAR_CHEAT, "Enable/disable extrapolation if interpolation history runs out." );
-#ifdef MAPBASE_MP // From SecobMod
-static ConVar  cl_interp_npcs( "cl_interp_npcs", "0.25", FCVAR_USERINFO, "Interpolate NPC positions starting this many seconds in past (or cl_interp, if greater)" );  
-#else
-static ConVar  cl_interp_npcs( "cl_interp_npcs", "0.0", FCVAR_USERINFO, "Interpolate NPC positions starting this many seconds in past (or cl_interp, if greater)" );  
-#endif
 static ConVar  cl_interp_all( "cl_interp_all", "0", 0, "Disable interpolation list optimizations.", 0, 0, 0, 0, cc_cl_interp_all_changed );
 ConVar  r_drawmodeldecals( "r_drawmodeldecals", "1", FCVAR_ALLOWED_IN_COMPETITIVE );
 extern ConVar	cl_showerror;
@@ -6097,16 +6092,16 @@ void C_BaseEntity::ResetLatched()
 
 static float AdjustInterpolationAmount( C_BaseEntity *pEntity, float baseInterpolation )
 {
-	if ( cl_interp_npcs.GetFloat() > 0 )
+	if ( cl_interp_npcs->GetFloat() > 0 )
 	{
-		const float minNPCInterpolationTime = cl_interp_npcs.GetFloat();
+		const float minNPCInterpolationTime = cl_interp_npcs->GetFloat();
 		const float minNPCInterpolation = TICK_INTERVAL * ( TIME_TO_TICKS( minNPCInterpolationTime ) + 1 );
 
 		if ( minNPCInterpolation > baseInterpolation )
 		{
 			while ( pEntity )
 			{
-				if ( pEntity->IsNPC() )
+				if ( UTIL_BIsEntityNPC( pEntity ) )
 					return minNPCInterpolation;
 
 				pEntity = pEntity->GetMoveParent();
@@ -6653,7 +6648,7 @@ void C_BaseEntity::CheckCLInterpChanged()
 	float flCurValue_Interp = GetClientInterpAmount();
 	static float flLastValue_Interp = flCurValue_Interp;
 
-	float flCurValue_InterpNPCs = cl_interp_npcs.GetFloat();
+	float flCurValue_InterpNPCs = cl_interp_npcs->GetFloat();
 	static float flLastValue_InterpNPCs = flCurValue_InterpNPCs;
 	
 	if ( flLastValue_Interp != flCurValue_Interp || 
@@ -6712,6 +6707,10 @@ HSCRIPT C_BaseEntity::GetScriptInstance()
 		g_pScriptVM->SetInstanceUniqeId(m_hScriptInstance, STRING(m_iszScriptId));
 	}
 	return m_hScriptInstance;
+}
+
+void C_BaseEntity::OnParseMapDataFinished()
+{
 }
 
 #ifdef MAPBASE_VSCRIPT

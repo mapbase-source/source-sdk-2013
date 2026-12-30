@@ -23,6 +23,7 @@
 #include "ammodef.h"
 #include "NextBot.h"
 #ifdef MAPBASE
+#include "ai_basenpc.h"
 #include "bot/hl2mp_bot_manager.h"
 #include "mapbase/protagonist_system.h"
 #endif
@@ -754,7 +755,7 @@ void CHL2MP_Player::PlayerDeathThink()
 void CHL2MP_Player::FireBullets ( const FireBulletsInfo_t &info )
 {
 	// Move other players back to history positions based on local player's lag
-	lagcompensation->StartLagCompensation( this, this->GetCurrentCommand() );
+	lagcompensation->StartLagCompensation( this, LAG_COMPENSATE_HITBOXES );
 
 	FireBulletsInfo_t modinfo = info;
 
@@ -793,41 +794,46 @@ void CHL2MP_Player::NoteWeaponFired( void )
 }
 
 extern ConVar sv_maxunlag;
+#ifdef MAPBASE
+extern ConVar sv_unlag_use;
+#endif
 
-bool CHL2MP_Player::WantsLagCompensationOnEntity( const CBasePlayer *pPlayer, const CUserCmd *pCmd, const CBitVec<MAX_EDICTS> *pEntityTransmitBits ) const
+bool CHL2MP_Player::WantsLagCompensationOnEntity( const CBaseEntity* entity, const CUserCmd *pCmd, const CBitVec<MAX_EDICTS> *pEntityTransmitBits ) const
 {
 	// No need to lag compensate at all if we're not attacking in this command and
 	// we haven't attacked recently.
 	if ( !( pCmd->buttons & IN_ATTACK ) && (pCmd->command_number - m_iLastWeaponFireUsercmd > 5) )
+	{
+#ifdef MAPBASE
+		// See if we should lag compensate +USE if we're not attacking
+		if ( m_afButtonPressed & IN_USE && sv_unlag_use.GetBool() )
+		{
+			if ( !(const_cast<CBaseEntity*>(entity)->ObjectCaps() & FCAP_IMPULSE_USE) )
+				return false;
+
+			// Only consider ents within 2x the radius
+			if ( GetAbsOrigin().DistTo( entity->GetAbsOrigin() ) > (PLAYER_USE_RADIUS * 2.0f) )
+				return false;
+
+			return BaseClass::WantsLagCompensationOnEntity( entity, pCmd, pEntityTransmitBits );
+		}
+#endif
+
 		return false;
+	}
 
-	// If this entity hasn't been transmitted to us and acked, then don't bother lag compensating it.
-	if ( pEntityTransmitBits && !pEntityTransmitBits->Get( pPlayer->entindex() ) )
-		return false;
+#ifdef MAPBASE
+	if ( entity->IsNPC() )
+	{
+		// Don't want to lag compensate allies unless friendly fire is on
+		// (not a lot of room for const correctness here, sadly...)
+		CAI_BaseNPC *pNPC = const_cast<CBaseEntity*>(entity)->MyNPCPointer();
+		if ( pNPC->IsPlayerAlly( const_cast<CHL2MP_Player*>(this) ) && !pNPC->FriendlyFireEnabled() )
+			return false;
+	}
+#endif
 
-	const Vector &vMyOrigin = GetAbsOrigin();
-	const Vector &vHisOrigin = pPlayer->GetAbsOrigin();
-
-	// get max distance player could have moved within max lag compensation time, 
-	// multiply by 1.5 to to avoid "dead zones"  (sqrt(2) would be the exact value)
-	float maxDistance = 1.5 * pPlayer->MaxSpeed() * sv_maxunlag.GetFloat();
-
-	// If the player is within this distance, lag compensate them in case they're running past us.
-	if ( vHisOrigin.DistTo( vMyOrigin ) < maxDistance )
-		return true;
-
-	// If their origin is not within a 45 degree cone in front of us, no need to lag compensate.
-	Vector vForward;
-	AngleVectors( pCmd->viewangles, &vForward );
-	
-	Vector vDiff = vHisOrigin - vMyOrigin;
-	VectorNormalize( vDiff );
-
-	float flCosAngle = 0.707107f;	// 45 degree angle
-	if ( vForward.Dot( vDiff ) < flCosAngle )
-		return false;
-
-	return true;
+	return BaseClass::WantsLagCompensationOnEntity( entity, pCmd, pEntityTransmitBits );
 }
 
 Activity CHL2MP_Player::TranslateTeamActivity( Activity ActToTranslate )

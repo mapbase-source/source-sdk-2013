@@ -2472,6 +2472,19 @@ public:
 	string_t GetNetNameID() { return m_szNetname; }
 	virtual const char	*GetDefaultNetName() { return GetClassname(); }
 	void				InputSetNetName( inputdata_t &inputdata );
+
+	// Lag Compensation
+	virtual bool ShouldLagCompensate() const;
+
+	// Checks if we're actually flagged for lag compensation, even if we can't do it right now.
+	// Just an alias to base class; use ShouldLagCompensate() for full condition
+	inline bool IsLagCompensateFlagged() { return BaseClass::ShouldLagCompensate(); }
+
+#ifdef HL2MP
+	// For determining whether this NPC should automatically have m_bLagCompensate turned on, if ai_lagcomp_auto is enabled.
+	// Only checked on NPCInit()
+	virtual bool IsAutoLagCompensateCandidate();
+#endif
 #endif
 
 private:
